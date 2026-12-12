@@ -29,10 +29,6 @@ jobs:
       - name: Clone CEmu repository
         run: |
           git clone --recursive https://github.com/CE-Programming/CEmu.git /tmp/CEmu
-          echo "=== emu.h ==="
-          cat /tmp/CEmu/core/emu.h
-          echo "=== os-emscripten.c ==="
-          cat /tmp/CEmu/core/os/os-emscripten.c
 
       - name: Build CEmu WebAssembly
         run: |
@@ -41,18 +37,20 @@ jobs:
           #include <emscripten.h>
           #include <stdbool.h>
           #include <stdint.h>
+          #include "asic.h"
           #include "emu.h"
           #include "lcd.h"
+          #include "panel.h"
           #include "keypad.h"
           #include "cpu.h"
-          #include "backlight.h"
 
           static bool emu_running = false;
           static uint32_t rgba_buf[320 * 240];
 
+          /* Identique a emu_loop() dans os-emscripten.c */
           static void main_loop_tick(void) {
               if (emu_running) {
-                  emu_run(800000ULL);
+                  emu_run(1u);
               }
           }
 
@@ -61,13 +59,8 @@ jobs:
               emu_running = false;
               int res = emu_load(EMU_DATA_ROM, "/CE.rom");
               if (res == EMU_STATE_VALID) {
-                  emu_reset();
-                  emu_run(4000000ULL);
-                  /* Simule un appui franc sur la touche ON (matrice CEmu: row=2, col=0) */
-                  emu_keypad_event(2, 0, true);
-                  emu_run(2000000ULL);
-                  emu_keypad_event(2, 0, false);
-                  emu_run(4000000ULL);
+                  emu_set_lcd_dma(1);
+                  emu_set_lcd_gamma(1);
                   emu_running = true;
               }
               return res;
@@ -76,10 +69,8 @@ jobs:
           EMSCRIPTEN_KEEPALIVE
           void emsc_reset(void) {
               emu_reset();
-              emu_run(4000000ULL);
-              emu_keypad_event(2, 0, true);
-              emu_run(2000000ULL);
-              emu_keypad_event(2, 0, false);
+              emu_set_lcd_dma(1);
+              emu_set_lcd_gamma(1);
           }
 
           EMSCRIPTEN_KEEPALIVE
@@ -95,13 +86,10 @@ jobs:
           EMSCRIPTEN_KEEPALIVE
           uint32_t* emsc_get_frame(void) {
               if (!emu_running) return NULL;
-              emu_lcd_drawframe(rgba_buf);
+              /* panel.display est au format ABGR8888 (directement compatible ImageData HTML5) */
+              uint32_t *src = &(panel.display[0][0]);
               for (int i = 0; i < 320 * 240; i++) {
-                  uint32_t p = rgba_buf[i];
-                  uint8_t r = (p >> 16) & 0xFF;
-                  uint8_t g = (p >> 8) & 0xFF;
-                  uint8_t b = p & 0xFF;
-                  rgba_buf[i] = 0xFF000000U | ((uint32_t)b << 16) | ((uint32_t)g << 8) | (uint32_t)r;
+                  rgba_buf[i] = src[i] | 0xFF000000U;
               }
               return rgba_buf;
           }
@@ -114,7 +102,7 @@ jobs:
 
           C_FILES=$(find . -name "*.c" ! -name "os-linux.c" ! -name "os-win32.c")
 
-          emcc -O3 -I. -Ios -Iusb             $C_FILES             -s WASM=1             -s ALLOW_MEMORY_GROWTH=1             -s FORCE_FILESYSTEM=1             -s EXPORTED_FUNCTIONS='["_main","_emsc_load_rom","_emsc_reset","_emsc_key","_emsc_get_frame","_emsc_debug_state"]'             -s EXPORTED_RUNTIME_METHODS='["FS","HEAPU8","HEAPU32"]'             -o "$GITHUB_WORKSPACE/CEmu.js"
+          emcc -O3 -I. -Ios -Iusb             $C_FILES             -s WASM=1             -s ALLOW_MEMORY_GROWTH=1             -s FORCE_FILESYSTEM=1             -s EXPORTED_FUNCTIONS='["_main","_emsc_load_rom","_emsc_reset","_emsc_key","_emsc_get_frame","_emsc_debug_state"]'             -s EXPORTED_RUNTIME_METHODS='["FS","HEAPU8"]'             -o "$GITHUB_WORKSPACE/CEmu.js"
 
           ls -lh "$GITHUB_WORKSPACE/CEmu.js" "$GITHUB_WORKSPACE/CEmu.wasm"
 

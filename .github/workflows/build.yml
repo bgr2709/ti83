@@ -33,12 +33,15 @@ jobs:
       - name: Build CEmu WebAssembly (os-emscripten only)
         run: |
           cd /tmp/CEmu/core
+          echo "=== En-tête keypad.h ==="
+          cat keypad.h
           cat << 'EOF' > emsc_bridge.c
           #include <emscripten.h>
           #include <stdbool.h>
           #include <stdint.h>
           #include "emu.h"
           #include "lcd.h"
+          #include "keypad.h"
 
           static bool emu_running = false;
           static uint32_t rgba_buf[320 * 240];

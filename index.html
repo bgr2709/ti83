@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TI-83 Premium CE (v1.2)</title>
+  <title>TI-83 Premium CE (v1.3)</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -265,7 +265,7 @@
       </div>
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v1.2)</strong>
+        <strong>Aucune ROM chargée (v1.3)</strong>
         <span>Double-cliquez ou maintenez l'écran appuyé pour charger votre fichier .rom</span>
       </div>
     </div>
@@ -511,7 +511,7 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v1.2</div>
+      <div class="modal-version">Version v1.3</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
       <div id="diag-box">Initialisation...</div>
 
@@ -528,7 +528,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.2';
+    const APP_VERSION = 'v1.3';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -623,15 +623,15 @@
       tx.objectStore(STORE_NAME).delete('active_rom');
     }
 
-    // Boucle de rafraîchissement LCD si _lcd_get_frame est exposé
+    // Boucle de rafraîchissement LCD à 60 Hz depuis le framebuffer WASM
     let renderLoopStarted = false;
     function startLcdLoop() {
       if (renderLoopStarted) return;
       renderLoopStarted = true;
       const imgData = ctx.createImageData(320, 240);
       function frame() {
-        if (window.Module && typeof Module._lcd_get_frame === 'function' && Module.HEAPU8) {
-          const ptr = Module._lcd_get_frame();
+        if (window.Module && typeof Module._emsc_get_frame === 'function' && Module.HEAPU8) {
+          const ptr = Module._emsc_get_frame();
           if (ptr) {
             const src = Module.HEAPU8.subarray(ptr, ptr + 320 * 240 * 4);
             imgData.data.set(src);
@@ -656,27 +656,16 @@
 
       try {
         fsObj.writeFile('/CE.rom', uint8Array);
-        fsObj.writeFile('/ti83.rom', uint8Array);
-
-        const exportsList = Object.keys(Module).filter(k => k.startsWith('_'));
         if (typeof Module._emsc_load_rom === 'function') {
-          Module._emsc_load_rom();
-          logDiag('OK via _emsc_load_rom');
-        } else if (typeof Module._emu_load === 'function') {
-          Module.ccall('emu_load', 'number', ['number', 'string'], [0, '/CE.rom']);
-          logDiag('OK via _emu_load');
-        } else if (typeof Module.callMain === 'function') {
-          Module.callMain(['/CE.rom']);
-          logDiag('OK via callMain');
+          const state = Module._emsc_load_rom();
+          if (state === 0) {
+            logDiag('ROM valide démarrée (v1.3).');
+            startLcdLoop();
+          } else {
+            logDiag('Erreur format ROM (code ' + state + '). Vérifiez que le fichier fait 4 Mo.');
+          }
         } else {
-          logDiag('Exports: ' + exportsList.join(', '));
-        }
-
-        if (typeof Module._emu_reset === 'function') {
-          Module._emu_reset();
-        }
-        if (typeof Module._emu_loop === 'function') {
-          startLcdLoop();
+          logDiag('Erreur: _emsc_load_rom introuvable.');
         }
       } catch (err) {
         logDiag('Exception bootRom: ' + err.message);
@@ -714,13 +703,13 @@
       const press = (e) => {
         e.preventDefault();
         btn.classList.add('pressed');
-        window.Module?._keypad_key_event?.(r, c, 1);
+        window.Module?._emsc_key?.(r, c, 1);
       };
 
       const release = (e) => {
         e.preventDefault();
         btn.classList.remove('pressed');
-        window.Module?._keypad_key_event?.(r, c, 0);
+        window.Module?._emsc_key?.(r, c, 0);
       };
 
       btn.addEventListener('pointerdown', press);
@@ -730,10 +719,8 @@
     });
 
     window.Module = {
-      canvas: canvas,
       onRuntimeInitialized: async function() {
-        const exportsList = Object.keys(Module).filter(k => k.startsWith('_'));
-        logDiag('WASM prêt (' + exportsList.length + ' exports).');
+        logDiag('Moteur WASM CEmu prêt (v1.3).');
         const saved = await loadRomFromDB();
         if (saved && saved.buffer) {
           bootRom(saved.buffer, saved.name);

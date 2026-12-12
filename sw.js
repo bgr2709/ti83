@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ti83-ce-cache-v1.0';
+const CACHE_NAME = 'ti83-ce-cache-v1.1';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,15 @@ self.addEventListener('install', (e) => {
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).catch(() => {}))
   );
   self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', (e) => {

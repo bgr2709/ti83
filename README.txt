@@ -1,7 +1,7 @@
-TI-83 Premium CE WebApp — v1.8
+TI-83 Premium CE WebApp — v1.9
 ====================================
 
-Nouveautés v1.8 :
-- Impression directe de `emu.h` et `os-emscripten.c` dans le journal GitHub Actions pour confirmer la boucle officielle CEmu.
-- Affichage du registre `PC` du processeur eZ80 en direct dans la fenêtre de diagnostic (`PC=0x...`).
-- Séquence de démarrage allongée (10 millions de cycles eZ80) autour de l'appui sur `ON` (`row=2, col=0`).
+Corrections alignées exactement sur os-emscripten.c de CEmu :
+1. Activation du DMA et du gamma LCD (`emu_set_lcd_dma(1); emu_set_lcd_gamma(1);`) juste après `emu_load()` — sans ces deux appels, le framebuffer `panel.display` reste noir.
+2. Cadence de boucle officielle `emu_run(1u)` dans `main_loop_tick()` (identique à `emu_loop()` de `os-emscripten.c`).
+3. Lecture directe du framebuffer officiel `&(panel.display[0][0])` défini dans `panel.h`.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TI-83 Premium CE (v1.7)</title>
+  <title>TI-83 Premium CE (v1.8)</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -265,7 +265,7 @@
       </div>
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v1.7)</strong>
+        <strong>Aucune ROM chargée (v1.8)</strong>
         <span>Double-cliquez ou maintenez l'écran appuyé pour charger votre fichier .rom</span>
       </div>
     </div>
@@ -511,7 +511,7 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v1.7</div>
+      <div class="modal-version">Version v1.8</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
       <div id="diag-box">Initialisation...</div>
 
@@ -528,7 +528,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.7';
+    const APP_VERSION = 'v1.8';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -545,7 +545,13 @@
       console.log('[TI83 ' + APP_VERSION + ']', msg);
     }
 
-    function openMenu() { modal.classList.add('open'); }
+    function openMenu() {
+      if (window.Module && typeof Module._emsc_debug_state === 'function') {
+        const pc = Module._emsc_debug_state().toString(16).toUpperCase().padStart(6, '0');
+        logDiag('PC=0x' + pc + ' | ' + diagBox.textContent);
+      }
+      modal.classList.add('open');
+    }
     function closeMenu() { modal.classList.remove('open'); }
 
     screenZone.addEventListener('dblclick', (e) => {
@@ -660,11 +666,13 @@
         if (typeof Module._emsc_load_rom === 'function') {
           const state = Module._emsc_load_rom();
           if (state === 0) {
-            const hasHeap = !!(Module.HEAPU8 || typeof HEAPU8 !== 'undefined');
-            logDiag('ROM valide démarrée (v1.7) | HEAPU8=' + hasHeap);
+            const pc = typeof Module._emsc_debug_state === 'function'
+              ? Module._emsc_debug_state().toString(16).toUpperCase().padStart(6, '0')
+              : '??????';
+            logDiag('ROM valide (v1.8) | PC=0x' + pc);
             startLcdLoop();
           } else {
-            logDiag('Erreur format ROM (code ' + state + '). Vérifiez que le fichier fait 4 Mo.');
+            logDiag('Erreur format ROM (code ' + state + ').');
           }
         } else {
           logDiag('Erreur: _emsc_load_rom introuvable.');
@@ -722,7 +730,7 @@
 
     window.Module = {
       onRuntimeInitialized: async function() {
-        logDiag('Moteur WASM CEmu prêt (v1.7).');
+        logDiag('Moteur WASM CEmu prêt (v1.8).');
         const saved = await loadRomFromDB();
         if (saved && saved.buffer) {
           bootRom(saved.buffer, saved.name);

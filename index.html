@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TI-83 Premium CE</title>
+  <style>
+    :root {
+      --bg-app: #121212;
+      --bg-body: #1f2024;
+      --bg-bezel: #0d0e10;
+      --key-dark: #2c2f36;
+      --key-num: #e6e8ec;
+      --key-blue: #1b6ca8;
+      --key-green: #2b8a3e;
+      --key-gray: #495057;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+    body {
+      margin: 0;
+      background: var(--bg-app);
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Châssis calculatrice ajusté à la hauteur de l'écran */
+    #calc-shell {
+      height: 98dvh;
+      aspect-ratio: 9 / 20.5;
+      max-width: 96vw;
+      background: var(--bg-body);
+      border-radius: 22px;
+      padding: 1.6vh 1.8vh 2.2vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,255,255,0.1);
+      border: 1px solid #2e3036;
+    }
+
+    /* Cadre écran LCD */
+    #screen-bezel {
+      background: var(--bg-bezel);
+      padding: 1.2vh;
+      border-radius: 12px;
+      margin-bottom: 1.4vh;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.9);
+    }
+
+    canvas#lcd {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      display: block;
+      image-rendering: pixelated;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    /* Indicateur discret au premier démarrage sans ROM */
+    #boot-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #aaa;
+      font-size: 13px;
+      padding: 16px;
+      background: rgba(13, 14, 16, 0.88);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    #boot-hint strong { color: #fff; margin-bottom: 6px; font-size: 14px; }
+
+    /* Clavier complet TI-83 Premium CE */
+    #keypad-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.7vh;
+    }
+
+    .row-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.7vh;
+    }
+
+    /* Bloc supérieur : touches fonction + pavé directionnel */
+    .top-cluster {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 0.7vh;
+      align-items: center;
+    }
+
+    .left-fn {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7vh;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 0.4vh;
+      aspect-ratio: 1 / 1;
+      padding: 0.2vh;
+    }
+
+    .key {
+      background: var(--key-dark);
+      color: #f1f3f5;
+      border: none;
+      border-radius: 6px;
+      font-size: clamp(9px, 1.35vh, 13px);
+      font-weight: 500;
+      padding: 0.65vh 0.2vh;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.04s, background 0.08s;
+    }
+
+    .key:active, .key.pressed {
+      transform: translateY(1px);
+      box-shadow: none;
+      filter: brightness(1.3);
+    }
+
+    .key.fn-top { background: #383c45; font-size: clamp(8px, 1.15vh, 11px); padding: 0.55vh 0.1vh; }
+    .key.blue { background: var(--key-blue); font-weight: 600; }
+    .key.green { background: var(--key-green); font-weight: 600; }
+    .key.num { background: var(--key-num); color: #141518; font-weight: 700; font-size: clamp(11px, 1.65vh, 16px); }
+    .key.op { background: var(--key-gray); font-size: clamp(11px, 1.6vh, 15px); }
+    .key.enter { background: #3b5bdb; font-weight: 600; }
+    .key.nav { background: #343a40; border-radius: 8px; font-size: clamp(10px, 1.4vh, 13px); }
+
+    /* Modale d'options façon Firebird */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    #modal-overlay.open { display: flex; }
+
+    #modal-box {
+      background: #23252a;
+      border: 1px solid #3c4048;
+      border-radius: 14px;
+      padding: 20px;
+      width: min(320px, 90vw);
+      color: #f1f3f5;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #modal-box h3 { margin: 0 0 6px; font-size: 16px; text-align: center; color: #fff; }
+    .modal-status { font-size: 12px; color: #adb5bd; text-align: center; margin-bottom: 6px; }
+
+    .m-btn {
+      background: #32363e;
+      color: #fff;
+      border: 1px solid #494e59;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 500;
+    }
+    .m-btn:hover { background: #3e434d; }
+    .m-btn.primary { background: #1b6ca8; border-color: #2684c7; }
+    .m-btn.danger { background: #7a2626; border-color: #9e3333; }
+    .m-btn.close { background: transparent; border-color: #444; color: #aaa; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+  <div id="calc-shell">
+    <!-- Écran LCD (Double-clic / Double-tap / Appui long = Menu) -->
+    <div id="screen-bezel">
+      <canvas id="lcd" width="320" height="240"></canvas>
+      <div id="boot-hint">
+        <strong>Aucune ROM chargée</strong>
+        <span>Double-cliquez ou maintenez l'écran appuyé pour charger votre fichier .rom</span>
+      </div>
+    </div>
+
+    <!-- Clavier complet TI-83 Premium CE -->
+    <div id="keypad-area">
+      <!-- Ligne 1 : Touches graphiques -->
+      <div class="row-5">
+        <button class="key fn-top" data-r="6" data-c="4">f(x)</button>
+        <button class="key fn-top" data-r="6" data-c="3">fenêtre</button>
+        <button class="key fn-top" data-r="6" data-c="2">zoom</button>
+        <button class="key fn-top" data-r="6" data-c="1">trace</button>
+        <button class="key fn-top" data-r="6" data-c="0">graphe</button>
+      </div>
+
+      <!-- Bloc 2 : Touches de contrôle + Pavé directionnel -->
+      <div class="top-cluster">
+        <div class="left-fn">
+          <button class="key blue" data-r="1" data-c="5">2nde</button>
+          <button class="key" data-r="1" data-c="6">mode</button>
+          <button class="key" data-r="1" data-c="7">suppr</button>
+
+          <button class="key green" data-r="2" data-c="7">alpha</button>
+          <button class="key" data-r="3" data-c="7">X,T,θ,n</button>
+          <button class="key" data-r="4" data-c="7">stats</button>
+
+          <button class="key" data-r="2" data-c="6">math</button>
+          <button class="key" data-r="3" data-c="6">matrice</button>
+          <button class="key" data-r="4" data-c="6">prgm</button>
+        </div>
+
+        <div class="dpad">
+          <div></div>
+          <button class="key nav" data-r="7" data-c="3">▲</button>
+          <div></div>
+          <button class="key nav" data-r="7" data-c="1">◄</button>
+          <div></div>
+          <button class="key nav" data-r="7" data-c="2">►</button>
+          <div></div>
+          <button class="key nav" data-r="7" data-c="0">▼</button>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- Ligne 3 -->
+      <div class="row-5">
+        <button class="key" data-r="2" data-c="5">x⁻¹</button>
+        <button class="key" data-r="3" data-c="5">sin</button>
+        <button class="key" data-r="4" data-c="5">cos</button>
+        <button class="key" data-r="5" data-c="5">tan</button>
+        <button class="key" data-r="6" data-c="5">^</button>
+      </div>
+
+      <!-- Ligne 4 -->
+      <div class="row-5">
+        <button class="key" data-r="2" data-c="4">x²</button>
+        <button class="key" data-r="3" data-c="4">,</button>
+        <button class="key" data-r="4" data-c="4">(</button>
+        <button class="key" data-r="5" data-c="4">)</button>
+        <button class="key op" data-r="1" data-c="4">÷</button>
+      </div>
+
+      <!-- Ligne 5 -->
+      <div class="row-5">
+        <button class="key" data-r="2" data-c="3">log</button>
+        <button class="key num" data-r="3" data-c="3">7</button>
+        <button class="key num" data-r="2" data-c="3">8</button>
+        <button class="key num" data-r="1" data-c="3">9</button>
+        <button class="key op" data-r="1" data-c="3">×</button>
+      </div>
+
+      <!-- Ligne 6 -->
+      <div class="row-5">
+        <button class="key" data-r="2" data-c="2">ln</button>
+        <button class="key num" data-r="3" data-c="2">4</button>
+        <button class="key num" data-r="2" data-c="2">5</button>
+        <button class="key num" data-r="1" data-c="2">6</button>
+        <button class="key op" data-r="1" data-c="2">−</button>
+      </div>
+
+      <!-- Ligne 7 -->
+      <div class="row-5">
+        <button class="key" data-r="2" data-c="1">sto→</button>
+        <button class="key num" data-r="3" data-c="1">1</button>
+        <button class="key num" data-r="2" data-c="1">2</button>
+        <button class="key num" data-r="1" data-c="1">3</button>
+        <button class="key op" data-r="1" data-c="1">+</button>
+      </div>
+
+      <!-- Ligne 8 -->
+      <div class="row-5">
+        <button class="key" data-r="5" data-c="7">on</button>
+        <button class="key num" data-r="3" data-c="0">0</button>
+        <button class="key num" data-r="2" data-c="0">.</button>
+        <button class="key num" data-r="1" data-c="0">(-)</button>
+        <button class="key enter" data-r="1" data-c="0">entrer</button>
+      </div>
+
+      <!-- Ligne 9 : Touches supplémentaires Annul / Effac / Vars -->
+      <div class="row-5">
+        <button class="key fn-top" data-r="5" data-c="6">var</button>
+        <button class="key fn-top" data-r="6" data-c="7">effac</button>
+        <button class="key fn-top" data-r="6" data-c="6">annul</button>
+        <button class="key fn-top" data-r="5" data-c="3">frac</button>
+        <button class="key fn-top" data-r="5" data-c="2">résol</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale cachée (accessible par double-clic / appui long sur l'écran) -->
+  <div id="modal-overlay">
+    <div id="modal-box">
+      <h3>TI-83 Premium CE</h3>
+      <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
+
+      <label class="m-btn primary">
+        Charger un fichier .rom
+        <input type="file" id="romFileInput" accept=".rom,.bin" hidden>
+      </label>
+
+      <button class="m-btn" id="btn-reload">Reset / Recharger la ROM (2s)</button>
+      <button class="m-btn" id="btn-fullscreen">Plein écran (TNI)</button>
+      <button class="m-btn danger" id="btn-clear-db">Effacer la ROM mémorisée</button>
+      <button class="m-btn close" id="btn-close-modal">Fermer</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. GESTION DE LA MODALE PAR GESTES ÉCRAN
+    // ==========================================
+    const screenZone = document.getElementById('screen-bezel');
+    const modal = document.getElementById('modal-overlay');
+    const bootHint = document.getElementById('boot-hint');
+    const romStatus = document.getElementById('rom-status');
+
+    let pressTimer = null;
+    let lastTapTime = 0;
+
+    function openMenu() { modal.classList.add('open'); }
+    function closeMenu() { modal.classList.remove('open'); }
+
+    // Double-clic souris / stylet
+    screenZone.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      openMenu();
+    });
+
+    // Appui long (600ms) + Double-tap tactile
+    screenZone.addEventListener('pointerdown', (e) => {
+      const now = Date.now();
+      if (now - lastTapTime < 320) {
+        clearTimeout(pressTimer);
+        openMenu();
+        lastTapTime = 0;
+        return;
+      }
+      lastTapTime = now;
+
+      pressTimer = setTimeout(() => {
+        openMenu();
+      }, 600);
+    });
+
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(evt => {
+      screenZone.addEventListener(evt, () => clearTimeout(pressTimer));
+    });
+
+    // Touche Échap du clavier physique
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        modal.classList.contains('open') ? closeMenu() : openMenu();
+      }
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', closeMenu);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeMenu(); });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+      closeMenu();
+    });
+
+    // ==========================================
+    // 2. PERSISTANCE INDEXEDDB (ROM EN LOCAL)
+    // ==========================================
+    const DB_NAME = 'TI83CE_WebDB';
+    const STORE_NAME = 'roms';
+    let currentRomBuffer = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveRomToDB(buffer, name) {
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put({ buffer, name }, 'active_rom');
+    }
+
+    async function loadRomFromDB() {
+      const db = await openDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('active_rom');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function clearRomDB() {
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete('active_rom');
+    }
+
+    // ==========================================
+    // 3. DÉMARRAGE & RELOAD RAPIDE EN 2S
+    // ==========================================
+    function bootRom(uint8Array, fileName = 'ti83.rom') {
+      currentRomBuffer = uint8Array;
+      bootHint.style.display = 'none';
+      romStatus.textContent = `ROM active : ${fileName} (${(uint8Array.byteLength / 1048576).toFixed(2)} Mo)`;
+
+      if (window.FS && window.Module) {
+        try {
+          FS.writeFile('/ti83.rom', uint8Array);
+          if (typeof Module._emsc_load_rom === 'function') {
+            Module._emsc_load_rom();
+          }
+        } catch (err) {
+          console.error('Erreur chargement ROM dans CEmu:', err);
+        }
+      }
+    }
+
+    // Import manuel d'un fichier .rom
+    document.getElementById('romFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const buf = new Uint8Array(await file.arrayBuffer());
+      await saveRomToDB(buf, file.name);
+      bootRom(buf, file.name);
+      closeMenu();
+    });
+
+    // Bouton Reset instantané (réinjecte la ROM propre en mémoire)
+    document.getElementById('btn-reload').addEventListener('click', () => {
+      if (currentRomBuffer) {
+        bootRom(currentRomBuffer);
+        closeMenu();
+      }
+    });
+
+    // Effacer la mémoire IndexedDB
+    document.getElementById('btn-clear-db').addEventListener('click', async () => {
+      await clearRomDB();
+      currentRomBuffer = null;
+      romStatus.textContent = 'Aucune ROM en mémoire';
+      bootHint.style.display = 'flex';
+      closeMenu();
+    });
+
+    // ==========================================
+    // 4. GESTION DU CLAVIER TACTILE / SOURIS
+    // ==========================================
+    document.querySelectorAll('.key[data-r]').forEach(btn => {
+      const r = parseInt(btn.dataset.r, 10);
+      const c = parseInt(btn.dataset.c, 10);
+
+      const press = (e) => {
+        e.preventDefault();
+        btn.classList.add('pressed');
+        window.Module?._keypad_key_event?.(r, c, 1);
+      };
+
+      const release = (e) => {
+        e.preventDefault();
+        btn.classList.remove('pressed');
+        window.Module?._keypad_key_event?.(r, c, 0);
+      };
+
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointerleave', release);
+      btn.addEventListener('pointercancel', release);
+    });
+
+    // ==========================================
+    // 5. INITIALISATION DU MODULE CEMU WASM
+    // ==========================================
+    window.Module = {
+      canvas: document.getElementById('lcd'),
+      onRuntimeInitialized: async function() {
+        const saved = await loadRomFromDB();
+        if (saved && saved.buffer) {
+          bootRom(saved.buffer, saved.name);
+        }
+      }
+    };
+  </script>
+
+  <!-- Moteur WebAssembly CEmu (à placer dans le même dossier) -->
+  <script src="CEmu.js"></script>
+</body>
+</html>

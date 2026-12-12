@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TI-83 Premium CE (v1.4)</title>
+  <title>TI-83 Premium CE (v1.5)</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -265,7 +265,7 @@
       </div>
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v1.4)</strong>
+        <strong>Aucune ROM chargée (v1.5)</strong>
         <span>Double-cliquez ou maintenez l'écran appuyé pour charger votre fichier .rom</span>
       </div>
     </div>
@@ -511,7 +511,7 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v1.4</div>
+      <div class="modal-version">Version v1.5</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
       <div id="diag-box">Initialisation...</div>
 
@@ -528,7 +528,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.4';
+    const APP_VERSION = 'v1.5';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -659,7 +659,7 @@
         if (typeof Module._emsc_load_rom === 'function') {
           const state = Module._emsc_load_rom();
           if (state === 0) {
-            logDiag('ROM valide démarrée (v1.4).');
+            logDiag('ROM valide démarrée (v1.5).');
             startLcdLoop();
           } else {
             logDiag('Erreur format ROM (code ' + state + '). Vérifiez que le fichier fait 4 Mo.');
@@ -720,7 +720,7 @@
 
     window.Module = {
       onRuntimeInitialized: async function() {
-        logDiag('Moteur WASM CEmu prêt (v1.4).');
+        logDiag('Moteur WASM CEmu prêt (v1.5).');
         const saved = await loadRomFromDB();
         if (saved && saved.buffer) {
           bootRom(saved.buffer, saved.name);

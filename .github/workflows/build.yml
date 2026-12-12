@@ -44,9 +44,10 @@ jobs:
           static bool emu_running = false;
           static uint32_t rgba_buf[320 * 240];
 
+          /* Avance de 800 000 cycles par frame à 60 Hz (~48 MHz, fréquence native eZ80) */
           static void main_loop_tick(void) {
               if (emu_running) {
-                  emu_run(1);
+                  emu_run(800000ULL);
               }
           }
 
@@ -56,6 +57,11 @@ jobs:
               int res = emu_load(EMU_DATA_ROM, "/CE.rom");
               if (res == EMU_STATE_VALID) {
                   emu_reset();
+                  /* Exécute le boot initial et simule l'appui sur ON (row=2, col=0 dans CEmu) */
+                  emu_run(2000000ULL);
+                  emu_keypad_event(2, 0, true);
+                  emu_run(1000000ULL);
+                  emu_keypad_event(2, 0, false);
                   emu_running = true;
               }
               return res;
@@ -64,6 +70,10 @@ jobs:
           EMSCRIPTEN_KEEPALIVE
           void emsc_reset(void) {
               emu_reset();
+              emu_run(2000000ULL);
+              emu_keypad_event(2, 0, true);
+              emu_run(1000000ULL);
+              emu_keypad_event(2, 0, false);
           }
 
           EMSCRIPTEN_KEEPALIVE
@@ -75,6 +85,14 @@ jobs:
           uint32_t* emsc_get_frame(void) {
               if (!emu_running) return NULL;
               emu_lcd_drawframe(rgba_buf);
+              /* Force le canal alpha à 0xFF (opaque) et convertit ABGR/ARGB si nécessaire */
+              for (int i = 0; i < 320 * 240; i++) {
+                  uint32_t p = rgba_buf[i];
+                  uint8_t r = (p >> 16) & 0xFF;
+                  uint8_t g = (p >> 8) & 0xFF;
+                  uint8_t b = p & 0xFF;
+                  rgba_buf[i] = 0xFF000000U | ((uint32_t)b << 16) | ((uint32_t)g << 8) | (uint32_t)r;
+              }
               return rgba_buf;
           }
 
@@ -84,11 +102,9 @@ jobs:
           }
           EOF
 
-          # Liste tous les fichiers .c du cœur (y compris usb/*.c) en excluant uniquement os-linux.c et os-win32.c
           C_FILES=$(find . -name "*.c" ! -name "os-linux.c" ! -name "os-win32.c")
-          echo "Compilation de : $C_FILES"
 
-          emcc -O3 -I. -Ios -Iusb             $C_FILES             -s WASM=1             -s ALLOW_MEMORY_GROWTH=1             -s FORCE_FILESYSTEM=1             -s EXPORTED_FUNCTIONS='["_main","_emsc_load_rom","_emsc_reset","_emsc_key","_emsc_get_frame"]'             -s EXPORTED_RUNTIME_METHODS='["FS"]'             -o "$GITHUB_WORKSPACE/CEmu.js"
+          emcc -O3 -I. -Ios -Iusb             $C_FILES             -s WASM=1             -s ALLOW_MEMORY_GROWTH=1             -s FORCE_FILESYSTEM=1             -s EXPORTED_FUNCTIONS='["_main","_emsc_load_rom","_emsc_reset","_emsc_key","_emsc_get_frame"]'             -s EXPORTED_RUNTIME_METHODS='["FS","HEAPU8"]'             -o "$GITHUB_WORKSPACE/CEmu.js"
 
           ls -lh "$GITHUB_WORKSPACE/CEmu.js" "$GITHUB_WORKSPACE/CEmu.wasm"
 

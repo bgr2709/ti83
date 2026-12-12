@@ -29,25 +29,65 @@ jobs:
       - name: Clone CEmu repository
         run: |
           git clone --recursive https://github.com/CE-Programming/CEmu.git /tmp/CEmu
-          echo "=== Structure du dépôt CEmu ==="
-          find /tmp/CEmu -maxdepth 3 -not -path '*/.*'
 
-      - name: Build CEmu WebAssembly
+      - name: Build CEmu WebAssembly (os-emscripten only)
         run: |
-          cd /tmp/CEmu
-          if [ -d "core/emscripten" ]; then
-            cd core/emscripten
-            emmake make
-          elif [ -d "gui/emscripten" ]; then
-            cd gui/emscripten
-            emmake make
-          elif [ -f "core/Makefile" ]; then
-            cd core
-            emmake make emscripten || emcc -O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1               -s EXPORTED_FUNCTIONS='["_emu_load","_emu_reset","_emu_loop","_keypad_key_event","_lcd_get_frame","_main"]'               -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap","FS"]'               *.c os/*.c -o "$GITHUB_WORKSPACE/CEmu.js"
-          fi
-          find /tmp/CEmu -name "*.js" -o -name "*.wasm"
-          find /tmp/CEmu -maxdepth 4 \( -name "CEmu.js" -o -name "CEmu.wasm" -o -name "emu.js" -o -name "emu.wasm" \) -exec cp {} "$GITHUB_WORKSPACE/" \;
-          ls -la "$GITHUB_WORKSPACE/"
+          cd /tmp/CEmu/core
+          cat << 'EOF' > emsc_bridge.c
+          #include <emscripten.h>
+          #include <stdbool.h>
+          #include <stdint.h>
+          #include "emu.h"
+          #include "keypad.h"
+          #include "lcd.h"
+          #include "asic.h"
+
+          static bool emu_running = false;
+          static uint32_t rgba_buf[320 * 240];
+
+          static void main_loop_tick(void) {
+              if (emu_running) {
+                  emu_run(1);
+              }
+          }
+
+          EMSCRIPTEN_KEEPALIVE
+          int emsc_load_rom(void) {
+              emu_running = false;
+              int res = emu_load(EMU_DATA_ROM, "/CE.rom");
+              if (res == EMU_STATE_VALID) {
+                  emu_reset();
+                  emu_running = true;
+              }
+              return res;
+          }
+
+          EMSCRIPTEN_KEEPALIVE
+          void emsc_reset(void) {
+              emu_reset();
+          }
+
+          EMSCRIPTEN_KEEPALIVE
+          void emsc_key(int row, int col, int press) {
+              keypad_key_event((uint8_t)row, (uint8_t)col, press != 0);
+          }
+
+          EMSCRIPTEN_KEEPALIVE
+          uint32_t* emsc_get_frame(void) {
+              if (!emu_running) return NULL;
+              lcd_drawframe(rgba_buf, &lcd);
+              return rgba_buf;
+          }
+
+          int main(void) {
+              emscripten_set_main_loop(main_loop_tick, 60, 0);
+              return 0;
+          }
+          EOF
+
+          emcc -O3 -I. -Ios             *.c os/os-emscripten.c             -s WASM=1             -s ALLOW_MEMORY_GROWTH=1             -s FORCE_FILESYSTEM=1             -s EXPORTED_FUNCTIONS='["_main","_emsc_load_rom","_emsc_reset","_emsc_key","_emsc_get_frame"]'             -s EXPORTED_RUNTIME_METHODS='["FS"]'             -o "$GITHUB_WORKSPACE/CEmu.js"
+
+          ls -lh "$GITHUB_WORKSPACE/CEmu.js" "$GITHUB_WORKSPACE/CEmu.wasm"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

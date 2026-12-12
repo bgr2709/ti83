@@ -30,11 +30,9 @@ jobs:
         run: |
           git clone --recursive https://github.com/CE-Programming/CEmu.git /tmp/CEmu
 
-      - name: Build CEmu WebAssembly (os-emscripten only)
+      - name: Build CEmu WebAssembly
         run: |
           cd /tmp/CEmu/core
-          echo "=== En-tête keypad.h ==="
-          cat keypad.h
           cat << 'EOF' > emsc_bridge.c
           #include <emscripten.h>
           #include <stdbool.h>
@@ -86,7 +84,11 @@ jobs:
           }
           EOF
 
-          emcc -O3 -I. -Ios             *.c os/os-emscripten.c             -s WASM=1             -s ALLOW_MEMORY_GROWTH=1             -s FORCE_FILESYSTEM=1             -s EXPORTED_FUNCTIONS='["_main","_emsc_load_rom","_emsc_reset","_emsc_key","_emsc_get_frame"]'             -s EXPORTED_RUNTIME_METHODS='["FS"]'             -o "$GITHUB_WORKSPACE/CEmu.js"
+          # Liste tous les fichiers .c du cœur (y compris usb/*.c) en excluant uniquement os-linux.c et os-win32.c
+          C_FILES=$(find . -name "*.c" ! -name "os-linux.c" ! -name "os-win32.c")
+          echo "Compilation de : $C_FILES"
+
+          emcc -O3 -I. -Ios -Iusb             $C_FILES             -s WASM=1             -s ALLOW_MEMORY_GROWTH=1             -s FORCE_FILESYSTEM=1             -s EXPORTED_FUNCTIONS='["_main","_emsc_load_rom","_emsc_reset","_emsc_key","_emsc_get_frame"]'             -s EXPORTED_RUNTIME_METHODS='["FS"]'             -o "$GITHUB_WORKSPACE/CEmu.js"
 
           ls -lh "$GITHUB_WORKSPACE/CEmu.js" "$GITHUB_WORKSPACE/CEmu.wasm"
 

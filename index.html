@@ -1,35 +1,722 @@
-function bootRom(uint8Array, fileName = 'CE.rom') {
-  currentRomBuffer = uint8Array;
-  bootHint.style.display = 'none';
-  romStatus.textContent = `ROM active : ${fileName} (${(uint8Array.byteLength / 1048576).toFixed(2)} Mo)`;
-
-  if (!window.FS || !window.Module) {
-    console.error('CEmu.js non chargé ou Module non initialisé.');
-    return;
-  }
-
-  try {
-    // 1. Écrire la ROM sous les deux noms attendus par les différentes versions de CEmu Web
-    FS.writeFile('/CE.rom', uint8Array);
-    FS.writeFile('/ti83.rom', uint8Array);
-
-    // 2. Appeler la fonction de chargement disponible dans votre build CEmu.js
-    if (typeof Module._emsc_load_rom === 'function') {
-      Module._emsc_load_rom();
-    } else if (typeof Module._emu_load === 'function') {
-      // Signature classique CEmu web : _emu_load(type, romPath)
-      Module.ccall('emu_load', 'number', ['number', 'string'], [0, '/CE.rom']);
-    } else if (typeof Module.callMain === 'function') {
-      Module.callMain(['/CE.rom']);
-    } else {
-      console.warn('Fonctions Module disponibles :', Object.keys(Module).filter(k => k.startsWith('_')));
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TI-83 Premium CE (v1.0)</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg-app: #111215;
+      --bg-shell: #f2f3f5;
+      --bg-bezel: #0d0e10;
+      --key-light: #ffffff;
+      --key-op: #e3e6ea;
+      --key-fn: #ebedf0;
+      --key-blue: #1a73b8;
+      --key-green: #68b030;
+      --lbl-blue: #1665a3;
+      --lbl-green: #4c8c1d;
     }
 
-    // 3. Démarrer la boucle CPU si elle n'est pas lancée automatiquement
-    if (typeof Module._emu_reset === 'function') {
-      Module._emu_reset();
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+    body {
+      margin: 0;
+      background: var(--bg-app);
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
     }
-  } catch (err) {
-    console.error('Erreur chargement ROM dans CEmu:', err);
-  }
-}
+
+    #calc-shell {
+      height: 98dvh;
+      aspect-ratio: 9 / 21;
+      max-width: 96vw;
+      background: var(--bg-shell);
+      border-radius: 22px;
+      padding: 1.4vh 1.6vh 2vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      border: 2px solid #222;
+    }
+
+    #screen-bezel {
+      background: var(--bg-bezel);
+      padding: 0.8vh 1.1vh 1.1vh;
+      border-radius: 12px 12px 8px 8px;
+      margin-bottom: 1.2vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
+    }
+
+    #brand-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      color: #d8dce3;
+      font-size: clamp(9px, 1.3vh, 12px);
+      padding: 0 2px 0.6vh;
+      letter-spacing: 0.3px;
+    }
+    #brand-header .ti { font-weight: 700; font-size: clamp(8px, 1.1vh, 10px); color: #adb5bd; }
+    #brand-header .model { font-weight: 600; }
+
+    canvas#lcd {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      display: block;
+      image-rendering: pixelated;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+
+    #boot-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #ccc;
+      font-size: 13px;
+      padding: 16px;
+      background: rgba(13, 14, 16, 0.92);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    #boot-hint strong { color: #fff; margin-bottom: 6px; font-size: 14px; }
+
+    #keypad-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.55vh;
+    }
+
+    .row-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.6vh;
+    }
+
+    .top-cluster {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 0.6vh;
+      align-items: center;
+    }
+
+    .left-fn {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6vh;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 0.3vh;
+      aspect-ratio: 1 / 1;
+      background: #dcdfe4;
+      border-radius: 50%;
+      padding: 0.5vh;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .key {
+      background: var(--key-light);
+      color: #111;
+      border: 1px solid #c5c9d0;
+      border-radius: 6px;
+      padding: 0.25vh 0.3vh 0.35vh;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #b0b5bd;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 3.6vh;
+      transition: transform 0.04s;
+    }
+
+    .key:active, .key.pressed {
+      transform: translateY(1px);
+      box-shadow: none;
+      background: #dfe3e8;
+    }
+
+    .sub-labels {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: clamp(6.5px, 0.95vh, 9.5px);
+      line-height: 1;
+      font-weight: 600;
+      padding: 0 1px;
+    }
+    .lbl-2nd { color: var(--lbl-blue); }
+    .lbl-alpha { color: var(--lbl-green); }
+
+    .main-lbl {
+      font-size: clamp(9.5px, 1.45vh, 14px);
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .key.fn-top { background: var(--key-fn); min-height: 3.1vh; }
+    .key.fn-top .main-lbl { font-size: clamp(8.5px, 1.25vh, 12px); }
+
+    .key.blue { background: var(--key-blue); color: #fff; border-color: #13578c; box-shadow: 0 2px 0 #0e426b; justify-content: center; }
+    .key.green { background: var(--key-green); color: #fff; border-color: #4f8a22; box-shadow: 0 2px 0 #3b6918; }
+    .key.green .lbl-2nd { color: #eaffd9; }
+
+    .key.num .main-lbl { font-size: clamp(12px, 1.8vh, 17px); font-weight: 700; }
+    .key.op { background: var(--key-op); }
+    .key.op .main-lbl { font-size: clamp(12px, 1.8vh, 17px); }
+    .key.enter { background: var(--key-op); }
+    .key.enter .main-lbl { font-size: clamp(10px, 1.45vh, 14px); font-weight: 700; }
+
+    .key.nav {
+      background: #c8cdd5;
+      border: 1px solid #aeb4bd;
+      border-radius: 50%;
+      min-height: unset;
+      justify-content: center;
+      font-size: clamp(9px, 1.3vh, 12px);
+      box-shadow: 0 1px 0 #9399a3;
+    }
+
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    #modal-overlay.open { display: flex; }
+
+    #modal-box {
+      background: #23252a;
+      border: 1px solid #3c4048;
+      border-radius: 14px;
+      padding: 20px;
+      width: min(340px, 92vw);
+      color: #f1f3f5;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #modal-box h3 { margin: 0 0 2px; font-size: 16px; text-align: center; color: #fff; }
+    .modal-version { font-size: 11px; color: #74c0fc; text-align: center; margin-bottom: 4px; }
+    .modal-status { font-size: 12px; color: #adb5bd; text-align: center; margin-bottom: 4px; }
+    #diag-box {
+      background: #16181c;
+      border: 1px solid #32363e;
+      border-radius: 6px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 11px;
+      color: #a9e34b;
+      max-height: 90px;
+      overflow-y: auto;
+      word-break: break-all;
+    }
+
+    .m-btn {
+      background: #32363e;
+      color: #fff;
+      border: 1px solid #494e59;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 500;
+    }
+    .m-btn:hover { background: #3e434d; }
+    .m-btn.primary { background: #1b6ca8; border-color: #2684c7; }
+    .m-btn.danger { background: #7a2626; border-color: #9e3333; }
+    .m-btn.close { background: transparent; border-color: #444; color: #aaa; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <div id="calc-shell">
+    <div id="screen-bezel">
+      <div id="brand-header">
+        <span class="ti">TEXAS INSTRUMENTS</span>
+        <span class="model">TI-83 Premium CE</span>
+      </div>
+      <canvas id="lcd" width="320" height="240"></canvas>
+      <div id="boot-hint">
+        <strong>Aucune ROM chargée (v1.0)</strong>
+        <span>Double-cliquez ou maintenez l'écran appuyé pour charger votre fichier .rom</span>
+      </div>
+    </div>
+
+    <div id="keypad-area">
+      <!-- Rangée 1 -->
+      <div class="row-5">
+        <button class="key fn-top" data-r="6" data-c="4">
+          <div class="sub-labels"><span class="lbl-2nd">graphstats</span><span class="lbl-alpha">f1</span></div>
+          <span class="main-lbl">f(x)</span>
+        </button>
+        <button class="key fn-top" data-r="6" data-c="3">
+          <div class="sub-labels"><span class="lbl-2nd">déf table</span><span class="lbl-alpha">f2</span></div>
+          <span class="main-lbl">fenêtre</span>
+        </button>
+        <button class="key fn-top" data-r="6" data-c="2">
+          <div class="sub-labels"><span class="lbl-2nd">format</span><span class="lbl-alpha">f3</span></div>
+          <span class="main-lbl">zoom</span>
+        </button>
+        <button class="key fn-top" data-r="6" data-c="1">
+          <div class="sub-labels"><span class="lbl-2nd">calculs</span><span class="lbl-alpha">f4</span></div>
+          <span class="main-lbl">trace</span>
+        </button>
+        <button class="key fn-top" data-r="6" data-c="0">
+          <div class="sub-labels"><span class="lbl-2nd">table</span><span class="lbl-alpha">f5</span></div>
+          <span class="main-lbl">graphe</span>
+        </button>
+      </div>
+
+      <!-- Bloc 2 -->
+      <div class="top-cluster">
+        <div class="left-fn">
+          <button class="key blue" data-r="1" data-c="5">
+            <span class="main-lbl">2nde</span>
+          </button>
+          <button class="key" data-r="1" data-c="6">
+            <div class="sub-labels"><span class="lbl-2nd">quitter</span><span></span></div>
+            <span class="main-lbl">mode</span>
+          </button>
+          <button class="key" data-r="1" data-c="7">
+            <div class="sub-labels"><span class="lbl-2nd">insérer</span><span></span></div>
+            <span class="main-lbl">suppr</span>
+          </button>
+
+          <button class="key green" data-r="2" data-c="7">
+            <div class="sub-labels"><span class="lbl-2nd">verr A</span><span></span></div>
+            <span class="main-lbl">alpha</span>
+          </button>
+          <button class="key" data-r="3" data-c="7">
+            <div class="sub-labels"><span class="lbl-2nd">échanger</span><span></span></div>
+            <span class="main-lbl">X,T,θ,n</span>
+          </button>
+          <button class="key" data-r="4" data-c="7">
+            <div class="sub-labels"><span class="lbl-2nd">listes</span><span></span></div>
+            <span class="main-lbl">stats</span>
+          </button>
+        </div>
+
+        <div class="dpad">
+          <div></div>
+          <button class="key nav" data-r="7" data-c="3">▲</button>
+          <div></div>
+          <button class="key nav" data-r="7" data-c="1">◄</button>
+          <div></div>
+          <button class="key nav" data-r="7" data-c="2">►</button>
+          <div></div>
+          <button class="key nav" data-r="7" data-c="0">▼</button>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- Rangée 3 -->
+      <div class="row-5">
+        <button class="key" data-r="2" data-c="6">
+          <div class="sub-labels"><span class="lbl-2nd">tests</span><span class="lbl-alpha">A</span></div>
+          <span class="main-lbl">math</span>
+        </button>
+        <button class="key" data-r="3" data-c="6">
+          <div class="sub-labels"><span class="lbl-2nd">x⁻¹</span><span class="lbl-alpha">B</span></div>
+          <span class="main-lbl">matrice</span>
+        </button>
+        <button class="key" data-r="4" data-c="6">
+          <div class="sub-labels"><span class="lbl-2nd">dessin</span><span class="lbl-alpha">C</span></div>
+          <span class="main-lbl">prgm</span>
+        </button>
+        <button class="key" data-r="5" data-c="6">
+          <div class="sub-labels"><span class="lbl-2nd">distrib</span><span></span></div>
+          <span class="main-lbl">var</span>
+        </button>
+        <button class="key" data-r="6" data-c="6">
+          <div class="sub-labels"><span></span><span></span></div>
+          <span class="main-lbl">annul</span>
+        </button>
+      </div>
+
+      <!-- Rangée 4 -->
+      <div class="row-5">
+        <button class="key" data-r="2" data-c="5">
+          <div class="sub-labels"><span class="lbl-2nd">angle</span><span class="lbl-alpha">D</span></div>
+          <span class="main-lbl">◄►</span>
+        </button>
+        <button class="key" data-r="3" data-c="5">
+          <div class="sub-labels"><span class="lbl-2nd">π</span><span class="lbl-alpha">E</span></div>
+          <span class="main-lbl">trig</span>
+        </button>
+        <button class="key" data-r="4" data-c="5">
+          <div class="sub-labels"><span class="lbl-2nd">apps</span><span class="lbl-alpha">F</span></div>
+          <span class="main-lbl">résol</span>
+        </button>
+        <button class="key" data-r="5" data-c="5">
+          <div class="sub-labels"><span class="lbl-2nd">∫□d□</span><span class="lbl-alpha">G</span></div>
+          <span class="main-lbl">▯/▯</span>
+        </button>
+        <button class="key" data-r="6" data-c="5">
+          <div class="sub-labels"><span></span><span class="lbl-alpha">H</span></div>
+          <span class="main-lbl">^</span>
+        </button>
+      </div>
+
+      <!-- Rangée 5 -->
+      <div class="row-5">
+        <button class="key" data-r="2" data-c="4">
+          <div class="sub-labels"><span class="lbl-2nd">√</span><span class="lbl-alpha">I</span></div>
+          <span class="main-lbl">x²</span>
+        </button>
+        <button class="key" data-r="3" data-c="4">
+          <div class="sub-labels"><span class="lbl-2nd">EE</span><span class="lbl-alpha">J</span></div>
+          <span class="main-lbl">,</span>
+        </button>
+        <button class="key" data-r="4" data-c="4">
+          <div class="sub-labels"><span class="lbl-2nd">{</span><span class="lbl-alpha">K</span></div>
+          <span class="main-lbl">(</span>
+        </button>
+        <button class="key" data-r="5" data-c="4">
+          <div class="sub-labels"><span class="lbl-2nd">}</span><span class="lbl-alpha">L</span></div>
+          <span class="main-lbl">)</span>
+        </button>
+        <button class="key op" data-r="1" data-c="4">
+          <div class="sub-labels"><span class="lbl-2nd">e</span><span class="lbl-alpha">M</span></div>
+          <span class="main-lbl">÷</span>
+        </button>
+      </div>
+
+      <!-- Rangée 6 -->
+      <div class="row-5">
+        <button class="key" data-r="2" data-c="3">
+          <div class="sub-labels"><span class="lbl-2nd">10ˣ</span><span class="lbl-alpha">N</span></div>
+          <span class="main-lbl">log</span>
+        </button>
+        <button class="key num" data-r="3" data-c="3">
+          <div class="sub-labels"><span class="lbl-2nd">uₙ</span><span class="lbl-alpha">O</span></div>
+          <span class="main-lbl">7</span>
+        </button>
+        <button class="key num" data-r="2" data-c="3">
+          <div class="sub-labels"><span class="lbl-2nd">vₙ</span><span class="lbl-alpha">P</span></div>
+          <span class="main-lbl">8</span>
+        </button>
+        <button class="key num" data-r="1" data-c="3">
+          <div class="sub-labels"><span class="lbl-2nd">wₙ</span><span class="lbl-alpha">Q</span></div>
+          <span class="main-lbl">9</span>
+        </button>
+        <button class="key op" data-r="1" data-c="3">
+          <div class="sub-labels"><span class="lbl-2nd">[</span><span class="lbl-alpha">R</span></div>
+          <span class="main-lbl">×</span>
+        </button>
+      </div>
+
+      <!-- Rangée 7 -->
+      <div class="row-5">
+        <button class="key" data-r="2" data-c="2">
+          <div class="sub-labels"><span class="lbl-2nd">eˣ</span><span class="lbl-alpha">S</span></div>
+          <span class="main-lbl">ln</span>
+        </button>
+        <button class="key num" data-r="3" data-c="2">
+          <div class="sub-labels"><span class="lbl-2nd">L4</span><span class="lbl-alpha">T</span></div>
+          <span class="main-lbl">4</span>
+        </button>
+        <button class="key num" data-r="2" data-c="2">
+          <div class="sub-labels"><span class="lbl-2nd">L5</span><span class="lbl-alpha">U</span></div>
+          <span class="main-lbl">5</span>
+        </button>
+        <button class="key num" data-r="1" data-c="2">
+          <div class="sub-labels"><span class="lbl-2nd">L6</span><span class="lbl-alpha">V</span></div>
+          <span class="main-lbl">6</span>
+        </button>
+        <button class="key op" data-r="1" data-c="2">
+          <div class="sub-labels"><span class="lbl-2nd">]</span><span class="lbl-alpha">W</span></div>
+          <span class="main-lbl">−</span>
+        </button>
+      </div>
+
+      <!-- Rangée 8 -->
+      <div class="row-5">
+        <button class="key" data-r="2" data-c="1">
+          <div class="sub-labels"><span class="lbl-2nd">rappel</span><span class="lbl-alpha">X</span></div>
+          <span class="main-lbl">sto→</span>
+        </button>
+        <button class="key num" data-r="3" data-c="1">
+          <div class="sub-labels"><span class="lbl-2nd">L1</span><span class="lbl-alpha">Y</span></div>
+          <span class="main-lbl">1</span>
+        </button>
+        <button class="key num" data-r="2" data-c="1">
+          <div class="sub-labels"><span class="lbl-2nd">L2</span><span class="lbl-alpha">Z</span></div>
+          <span class="main-lbl">2</span>
+        </button>
+        <button class="key num" data-r="1" data-c="1">
+          <div class="sub-labels"><span class="lbl-2nd">L3</span><span class="lbl-alpha">θ</span></div>
+          <span class="main-lbl">3</span>
+        </button>
+        <button class="key op" data-r="1" data-c="1">
+          <div class="sub-labels"><span class="lbl-2nd">mém</span><span class="lbl-alpha">"</span></div>
+          <span class="main-lbl">+</span>
+        </button>
+      </div>
+
+      <!-- Rangée 9 -->
+      <div class="row-5">
+        <button class="key" data-r="5" data-c="7">
+          <div class="sub-labels"><span class="lbl-2nd">off</span><span></span></div>
+          <span class="main-lbl">on</span>
+        </button>
+        <button class="key num" data-r="3" data-c="0">
+          <div class="sub-labels"><span class="lbl-2nd">catalogue</span><span class="lbl-alpha">␣</span></div>
+          <span class="main-lbl">0</span>
+        </button>
+        <button class="key num" data-r="2" data-c="0">
+          <div class="sub-labels"><span class="lbl-2nd">i</span><span class="lbl-alpha">:</span></div>
+          <span class="main-lbl">.</span>
+        </button>
+        <button class="key num" data-r="1" data-c="0">
+          <div class="sub-labels"><span class="lbl-2nd">rép</span><span class="lbl-alpha">?</span></div>
+          <span class="main-lbl">(-)</span>
+        </button>
+        <button class="key enter" data-r="1" data-c="0">
+          <div class="sub-labels"><span class="lbl-2nd">précéd</span><span class="lbl-alpha">résol</span></div>
+          <span class="main-lbl">entrer</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale cachée (double-clic / appui long sur l'écran) -->
+  <div id="modal-overlay">
+    <div id="modal-box">
+      <h3>TI-83 Premium CE</h3>
+      <div class="modal-version">Version v1.0</div>
+      <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
+      <div id="diag-box">Initialisation...</div>
+
+      <label class="m-btn primary">
+        Charger un fichier .rom
+        <input type="file" id="romFileInput" accept=".rom,.bin" hidden>
+      </label>
+
+      <button class="m-btn" id="btn-reload">Reset / Recharger la ROM (2s)</button>
+      <button class="m-btn" id="btn-fullscreen">Plein écran (TNI)</button>
+      <button class="m-btn danger" id="btn-clear-db">Effacer la ROM mémorisée</button>
+      <button class="m-btn close" id="btn-close-modal">Fermer</button>
+    </div>
+  </div>
+
+  <script>
+    const APP_VERSION = 'v1.0';
+    const screenZone = document.getElementById('screen-bezel');
+    const modal = document.getElementById('modal-overlay');
+    const bootHint = document.getElementById('boot-hint');
+    const romStatus = document.getElementById('rom-status');
+    const diagBox = document.getElementById('diag-box');
+
+    let pressTimer = null;
+    let lastTapTime = 0;
+
+    function logDiag(msg) {
+      diagBox.textContent = msg;
+      console.log('[TI83 ' + APP_VERSION + ']', msg);
+    }
+
+    function openMenu() { modal.classList.add('open'); }
+    function closeMenu() { modal.classList.remove('open'); }
+
+    screenZone.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      openMenu();
+    });
+
+    screenZone.addEventListener('pointerdown', () => {
+      const now = Date.now();
+      if (now - lastTapTime < 320) {
+        clearTimeout(pressTimer);
+        openMenu();
+        lastTapTime = 0;
+        return;
+      }
+      lastTapTime = now;
+      pressTimer = setTimeout(() => openMenu(), 600);
+    });
+
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(evt => {
+      screenZone.addEventListener(evt, () => clearTimeout(pressTimer));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        modal.classList.contains('open') ? closeMenu() : openMenu();
+      }
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', closeMenu);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeMenu(); });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+      closeMenu();
+    });
+
+    // Persistance IndexedDB
+    const DB_NAME = 'TI83CE_WebDB';
+    const STORE_NAME = 'roms';
+    let currentRomBuffer = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveRomToDB(buffer, name) {
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put({ buffer, name }, 'active_rom');
+    }
+
+    async function loadRomFromDB() {
+      const db = await openDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('active_rom');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function clearRomDB() {
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete('active_rom');
+    }
+
+    // Boot ROM compatible FS global ou Module.FS
+    function bootRom(uint8Array, fileName = 'CE.rom') {
+      currentRomBuffer = uint8Array;
+      bootHint.style.display = 'none';
+      romStatus.textContent = `ROM active : ${fileName} (${(uint8Array.byteLength / 1048576).toFixed(2)} Mo)`;
+
+      const fsObj = window.FS || window.Module?.FS;
+      if (!fsObj || !window.Module) {
+        logDiag('Erreur: CEmu.js ou FS absent. Vérifiez que CEmu.js et CEmu.wasm sont dans le dépôt.');
+        return;
+      }
+
+      try {
+        fsObj.writeFile('/CE.rom', uint8Array);
+        fsObj.writeFile('/ti83.rom', uint8Array);
+
+        const exportsList = Object.keys(Module).filter(k => k.startsWith('_'));
+        if (typeof Module._emsc_load_rom === 'function') {
+          Module._emsc_load_rom();
+          logDiag('OK via _emsc_load_rom');
+        } else if (typeof Module._emu_load === 'function') {
+          Module.ccall('emu_load', 'number', ['number', 'string'], [0, '/CE.rom']);
+          logDiag('OK via _emu_load');
+        } else if (typeof Module.callMain === 'function') {
+          Module.callMain(['/CE.rom']);
+          logDiag('OK via callMain');
+        } else {
+          logDiag('Exports détectés: ' + exportsList.join(', '));
+        }
+
+        if (typeof Module._emu_reset === 'function') {
+          Module._emu_reset();
+        }
+      } catch (err) {
+        logDiag('Exception bootRom: ' + err.message);
+      }
+    }
+
+    document.getElementById('romFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const buf = new Uint8Array(await file.arrayBuffer());
+      await saveRomToDB(buf, file.name);
+      bootRom(buf, file.name);
+      closeMenu();
+    });
+
+    document.getElementById('btn-reload').addEventListener('click', () => {
+      if (currentRomBuffer) {
+        bootRom(currentRomBuffer);
+        closeMenu();
+      }
+    });
+
+    document.getElementById('btn-clear-db').addEventListener('click', async () => {
+      await clearRomDB();
+      currentRomBuffer = null;
+      romStatus.textContent = 'Aucune ROM en mémoire';
+      bootHint.style.display = 'flex';
+      closeMenu();
+    });
+
+    document.querySelectorAll('.key[data-r]').forEach(btn => {
+      const r = parseInt(btn.dataset.r, 10);
+      const c = parseInt(btn.dataset.c, 10);
+
+      const press = (e) => {
+        e.preventDefault();
+        btn.classList.add('pressed');
+        window.Module?._keypad_key_event?.(r, c, 1);
+      };
+
+      const release = (e) => {
+        e.preventDefault();
+        btn.classList.remove('pressed');
+        window.Module?._keypad_key_event?.(r, c, 0);
+      };
+
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointerleave', release);
+      btn.addEventListener('pointercancel', release);
+    });
+
+    window.Module = {
+      canvas: document.getElementById('lcd'),
+      onRuntimeInitialized: async function() {
+        const exportsList = Object.keys(Module).filter(k => k.startsWith('_'));
+        logDiag('WASM prêt (' + exportsList.length + ' exports).');
+        const saved = await loadRomFromDB();
+        if (saved && saved.buffer) {
+          bootRom(saved.buffer, saved.name);
+        }
+      }
+    };
+  </script>
+  <script src="CEmu.js" onerror="document.getElementById('diag-box').textContent='Erreur 404: CEmu.js introuvable à la racine.'"></script>
+</body>
+</html>

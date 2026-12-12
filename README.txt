@@ -1,14 +1,11 @@
-TI-83 Premium CE WebApp — v1.1
+TI-83 Premium CE WebApp — v1.2
 ====================================
 
-Contenu du dossier :
-- .github/workflows/build.yml : Compile automatiquement CEmu.js + CEmu.wasm sur GitHub et déploie le site.
-- index.html                  : Interface minimaliste TI-83 Premium CE FR (v1.1) avec clavier corrigé.
-- manifest.json               : Manifeste PWA.
-- sw.js                       : Service Worker (purge automatiquement le cache v1.0).
-- VERSION.txt                 : Numéro de version (v1.1).
+Correction v1.2 :
+- Résolution du chemin Emscripten dans .github/workflows/build.yml (core/emscripten + fallback compilation directe du cœur CEmu).
+- Mise à jour de index.html (v1.2) avec boucle de rendu LCD et diagnostic intégré.
 
-Étapes d'installation sur GitHub :
-1. Décompressez ce ZIP et placez TOUS les fichiers (y compris le dossier caché .github) à la racine de votre dépôt bgr2709/ti83.
-2. Dans votre dépôt GitHub > Settings > Pages > Build and deployment > Source, sélectionnez "GitHub Actions".
-3. Attendez 3 minutes que le workflow passe au vert dans l'onglet "Actions", puis ouvrez https://bgr2709.github.io/ti83/.
+Mise à jour sur GitHub :
+1. Remplacez .github/workflows/build.yml et index.html (ainsi que manifest.json, sw.js, VERSION.txt) sur votre dépôt bgr2709/ti83.
+2. Attendez la coche verte dans l'onglet Actions (~3 min).
+3. Ouvrez https://bgr2709.github.io/ti83/ et chargez votre fichier .rom.

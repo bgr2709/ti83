@@ -29,12 +29,25 @@ jobs:
       - name: Clone CEmu repository
         run: |
           git clone --recursive https://github.com/CE-Programming/CEmu.git /tmp/CEmu
+          echo "=== Structure du dépôt CEmu ==="
+          find /tmp/CEmu -maxdepth 3 -not -path '*/.*'
 
       - name: Build CEmu WebAssembly
         run: |
-          cd /tmp/CEmu/gui/web
-          emmake make
-          cp CEmu.js CEmu.wasm "$GITHUB_WORKSPACE/"
+          cd /tmp/CEmu
+          if [ -d "core/emscripten" ]; then
+            cd core/emscripten
+            emmake make
+          elif [ -d "gui/emscripten" ]; then
+            cd gui/emscripten
+            emmake make
+          elif [ -f "core/Makefile" ]; then
+            cd core
+            emmake make emscripten || emcc -O3 -s WASM=1 -s ALLOW_MEMORY_GROWTH=1               -s EXPORTED_FUNCTIONS='["_emu_load","_emu_reset","_emu_loop","_keypad_key_event","_lcd_get_frame","_main"]'               -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap","FS"]'               *.c os/*.c -o "$GITHUB_WORKSPACE/CEmu.js"
+          fi
+          find /tmp/CEmu -name "*.js" -o -name "*.wasm"
+          find /tmp/CEmu -maxdepth 4 \( -name "CEmu.js" -o -name "CEmu.wasm" -o -name "emu.js" -o -name "emu.wasm" \) -exec cp {} "$GITHUB_WORKSPACE/" \;
+          ls -la "$GITHUB_WORKSPACE/"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

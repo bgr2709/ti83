@@ -2,11 +2,11 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#f2f3f5">
-  <title>TI-83 Premium CE (v2.4)</title>
+  <title>TI-83 Premium CE (v2.5)</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -37,12 +37,12 @@
       padding: 0;
       background: var(--bg-app);
       width: 100%;
-      height: 100dvh;
+      height: 100%;
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Mode iPhone : fond prolongé en blanc (#f2f3f5, identique au boîtier) jusqu'aux bords de l'écran */
+    /* Mode iPhone : fond prolongé en blanc (#f2f3f5) jusqu'aux bords de l'écran */
     html.iphone-mode, body.iphone-mode {
       background: var(--bg-shell);
     }
@@ -51,70 +51,44 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    /* Boîtier conservant toujours son rapport hauteur/largeur (aspect-ratio: 9 / 20.6) */
+    /* Boîtier conservant toujours son rapport hauteur/largeur */
     #calc-shell {
-      height: calc(99dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-      aspect-ratio: 9 / 20.6;
+      height: 99%;
+      aspect-ratio: 9 / 20.2;
       max-width: 98vw;
       background: var(--bg-shell);
-      border-radius: 22px;
-      padding: 10px 10px 12px;
+      border-radius: 20px;
+      padding: 8px 9px 10px;
       display: flex;
       flex-direction: column;
       box-shadow: 0 20px 50px rgba(0,0,0,0.75);
       border: 2px solid #222;
       position: relative;
-      /* Zoom homothétique (garde le rapport hauteur/largeur) + placement vertical */
       zoom: var(--zoom-scale);
       top: var(--offset-y);
     }
 
-    /* En mode iPhone : suppression du cadre noir extérieur et de l'ombre, fusion avec le fond blanc */
     body.iphone-mode #calc-shell {
       border: none;
       box-shadow: none;
       border-radius: 0;
       max-width: 100vw;
-      height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-      padding: 6px 7px 8px;
+      height: 100%;
+      padding: 4px 6px 6px;
     }
 
     #screen-bezel {
       background: var(--bg-bezel);
-      padding: 7px 9px 9px;
-      border-radius: 14px 14px 10px 10px;
-      margin-bottom: 8px;
+      padding: 5px;
+      border-radius: 12px 12px 9px 9px;
+      margin-bottom: 7px;
       position: relative;
       display: flex;
       flex-direction: column;
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
       flex-shrink: 0;
-    }
-
-    #brand-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #d8dce3;
-      font-size: 11px;
-      padding: 0 2px 6px;
-      letter-spacing: 0.3px;
-    }
-    #brand-header .ti { font-weight: 700; font-size: 9.5px; color: #adb5bd; letter-spacing: 0.5px; }
-    #brand-header .model { font-weight: 600; font-size: 11px; color: #e9ecef; }
-    #btn-menu-top {
-      background: #23262d;
-      color: #e9ecef;
-      border: 1px solid #3c404a;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
     }
 
     canvas#lcd {
@@ -124,12 +98,12 @@
       display: block;
       image-rendering: pixelated;
       cursor: pointer;
-      border-radius: 3px;
+      border-radius: 7px;
     }
 
     #boot-hint {
       position: absolute;
-      inset: 30px 7px 7px 7px;
+      inset: 5px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -139,7 +113,7 @@
       font-size: 12.5px;
       padding: 12px;
       background: rgba(13, 14, 16, 0.95);
-      border-radius: 8px;
+      border-radius: 7px;
       z-index: 10;
       gap: 10px;
     }
@@ -166,7 +140,7 @@
       border-color: #495057;
     }
 
-    /* Clavier haute lisibilité fidèle à l'aperçu */
+    /* Clavier haute lisibilité */
     #keypad-area {
       flex: 1;
       display: flex;
@@ -331,7 +305,7 @@
       border-radius: 14px;
       padding: 18px;
       width: min(350px, 94vw);
-      max-height: 92dvh;
+      max-height: 92vh;
       overflow-y: auto;
       color: #f1f3f5;
       box-shadow: 0 15px 40px rgba(0,0,0,0.65);
@@ -455,14 +429,9 @@
 
   <div id="calc-shell">
     <div id="screen-bezel">
-      <div id="brand-header">
-        <span class="ti">TEXAS INSTRUMENTS</span>
-        <span class="model">TI-83 Premium CE</span>
-        <button type="button" id="btn-menu-top" aria-label="Menu">⚙ Menu</button>
-      </div>
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v2.4)</strong>
+        <strong>Aucune ROM chargée (v2.5)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
           <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
@@ -713,7 +682,7 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v2.4</div>
+      <div class="modal-version">Version v2.5</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
 
       <div class="zoom-panel">
@@ -759,7 +728,8 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.4';
+    const APP_VERSION = 'v2.5';
+    const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
     const romStatus = document.getElementById('rom-status');
@@ -909,16 +879,40 @@
       clearInterval(diagTimer);
     }
 
-    document.getElementById('btn-menu-top').addEventListener('click', openMenu);
     document.getElementById('btn-boot-menu').addEventListener('click', openMenu);
-    canvas.addEventListener('dblclick', openMenu);
 
+    // Ouverture du menu par double appui (ou appui long 500 ms) sur l'écran LCD
     let pressTimer = null;
-    canvas.addEventListener('pointerdown', () => {
+    let lastTapTime = 0;
+
+    screenZone.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      openMenu();
+    });
+
+    screenZone.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button, label')) return;
+      const now = Date.now();
+      if (now - lastTapTime < 350) {
+        clearTimeout(pressTimer);
+        openMenu();
+        lastTapTime = 0;
+        return;
+      }
+      lastTapTime = now;
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(openMenu, 500);
+    }, { passive: true });
+
+    ['touchend', 'touchcancel', 'touchmove'].forEach(evt => {
+      screenZone.addEventListener(evt, () => clearTimeout(pressTimer), { passive: true });
+    });
+
+    canvas.addEventListener('mousedown', () => {
       clearTimeout(pressTimer);
       pressTimer = setTimeout(openMenu, 550);
     });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(evt => {
+    ['mouseup', 'mouseleave'].forEach(evt => {
       canvas.addEventListener(evt, () => clearTimeout(pressTimer));
     });
 

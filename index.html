@@ -1,15 +1,21 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#f2f3f5">
-  <title>TI-83 Premium CE (v2.8)</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="icon-512.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TI-83 CE" />
+  <meta name="theme-color" content="#f2f3f5" />
+  <title>TI-83 Premium CE (v3.0)</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <script>
+    // Désactive tout ancien Service Worker pouvant retenir un ancien cache
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+    }
+  </script>
   <style>
     :root {
       --bg-app: #111215;
@@ -36,25 +42,54 @@
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg-app);
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
+      margin: 0;
+      padding: 0;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
     }
 
     /* Mode iPhone : fond prolongé en blanc (#f2f3f5) jusqu'aux bords de l'écran */
     html.iphone-mode, body.iphone-mode {
-      background: var(--bg-shell);
+      background-color: var(--bg-shell);
     }
 
-    body {
+    #statusBarShield {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background-color: var(--bg-app);
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    body.iphone-mode #statusBarShield {
+      background-color: var(--bg-shell);
+    }
+
+    #viewport {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      left: 0;
+      right: 0;
+      bottom: env(safe-area-inset-bottom, 0px);
+      overflow: hidden;
+      background-color: var(--bg-app);
       display: flex;
       justify-content: center;
       align-items: center;
-      position: relative;
+      z-index: 1;
+    }
+
+    body.iphone-mode #viewport {
+      background-color: var(--bg-shell);
     }
 
     /* Boîtier conservant toujours son rapport hauteur/largeur (aspect-ratio: 9 / 20.2) */
@@ -426,16 +461,17 @@
   </style>
 </head>
 <body>
-  <div id="statusBarShield" style="position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#f2f3f5;z-index:9999;pointer-events:none;"></div>
+  <div id="statusBarShield"></div>
 
   <!-- Input fichier natif accessible via label for="romFileInput" -->
   <input type="file" id="romFileInput" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;">
 
+  <div id="viewport">
   <div id="calc-shell">
     <div id="screen-bezel">
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v2.8)</strong>
+        <strong>Aucune ROM chargée (v3.0)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
           <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
@@ -681,12 +717,13 @@
       </div>
     </div>
   </div>
+  </div>
 
   <!-- Modale -->
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v2.8</div>
+      <div class="modal-version">Version v3.0</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
 
       <div class="zoom-panel">
@@ -744,7 +781,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.8';
+    const APP_VERSION = 'v3.0';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -1166,6 +1203,11 @@
         logDiag('Le moteur WASM a planté (' + what + ').\n' + cemuLog().trim().split('\n').slice(-4).join('\n'));
       }
     };
+    document.addEventListener("touchmove", (e) => {
+      if (!modal.classList.contains("open")) {
+        e.preventDefault();
+      }
+    }, { passive: false });
   </script>
   <script src="CEmu.js" onerror="document.getElementById('diag-box').textContent='Erreur 404: CEmu.js introuvable.'"></script>
 </body>

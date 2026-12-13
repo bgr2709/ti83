@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TI-83 CE" />
-  <meta name="theme-color" content="#000000" />
-  <title>TI-83 Premium CE (v3.5)</title>
+  <meta name="theme-color" id="meta-theme" content="#f2f3f5" />
+  <title>TI-83 Premium CE (v3.6)</title>
   <link rel="apple-touch-icon" id="link-apple-icon" href="icon-white-180.png" />
   <link rel="icon" type="image/png" id="link-favicon" href="icon-white-512.png" />
   <script>
@@ -21,6 +21,8 @@
       if (savedTheme === 'black') {
         document.documentElement.classList.add('theme-black');
       }
+      const mt = document.getElementById('meta-theme');
+      if (mt) mt.setAttribute('content', savedTheme === 'black' ? '#000000' : '#f2f3f5');
       if (savedIcon === 'black') {
         const ai = document.getElementById('link-apple-icon');
         const fi = document.getElementById('link-favicon');
@@ -31,9 +33,10 @@
   </script>
   <style>
     :root {
-      --bg-app: #000000;
+      --bg-app: #f2f3f5;
       --bg-shell: #f2f3f5;
-      --shell-border: #1e2026;
+      --shell-border: #c3c8d0;
+      --shell-shadow: 0 10px 28px rgba(0,0,0,0.22);
       --bg-bezel: #050506;
       --key-light: #ffffff;
       --key-border: #c9cdd4;
@@ -47,6 +50,10 @@
       --key-nav: #c8cdd5;
       --key-nav-border: #aeb4bd;
       --key-nav-shadow: #9399a3;
+      --dpad-arrow: #1b1d22;
+      --dpad-sep: rgba(0,0,0,0.16);
+      --dpad-press: rgba(0,0,0,0.18);
+      --dpad-hub: #e9ebef;
       --key-blue: #1a73b8;
       --key-green: #68b030;
       --lbl-blue: #1464a5;
@@ -58,6 +65,8 @@
     }
 
     html.theme-black {
+      --bg-app: #000000;
+      --shell-shadow: 0 20px 50px rgba(0,0,0,0.85);
       --bg-shell: #0a0b0d;
       --shell-border: #22252d;
       --bg-bezel: #000000;
@@ -73,6 +82,10 @@
       --key-nav: #3d424f;
       --key-nav-border: #525866;
       --key-nav-shadow: #15171c;
+      --dpad-arrow: #f3f5f8;
+      --dpad-sep: rgba(255,255,255,0.14);
+      --dpad-press: rgba(255,255,255,0.20);
+      --dpad-hub: #2b2e36;
       --lbl-blue: #58b4ff;
       --lbl-green: #8ce048;
     }
@@ -136,7 +149,7 @@
       padding: 8px 9px 10px;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.85);
+      box-shadow: var(--shell-shadow);
       border: 2px solid var(--shell-border);
       position: relative;
       transform: translateY(var(--offset-y));
@@ -207,6 +220,7 @@
       cursor: pointer;
       display: inline-block;
     }
+    #boot-msg { font-size: 11px; color: #ffa8a8; white-space: pre-wrap; word-break: break-word; max-height: 70px; overflow: hidden; }
     .boot-btn.sec {
       background: #2c3038;
       border-color: #495057;
@@ -235,7 +249,7 @@
     }
 
     .top-cluster {
-      flex: 2.05;
+      flex: 2.4;
       display: grid;
       grid-template-columns: 3.1fr 2fr;
       gap: var(--key-gap);
@@ -256,22 +270,92 @@
       justify-content: center;
       align-items: center;
       min-height: 0;
-      padding: 1px;
+      padding: 0;
+      container-type: size;
     }
 
+    /* Pavé rond : 4 secteurs tactiles (haut/bas/gauche/droite) qui couvrent
+       toute la surface du disque, sans zone morte. */
     .dpad {
-      height: 100%;
-      max-width: 100%;
-      aspect-ratio: 1 / 1;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      gap: 2px;
-      background: var(--dpad-bg);
+      --dp: 100px;
+      position: relative;
+      width: var(--dp);
+      height: var(--dp);
       border-radius: 50%;
-      padding: 5px;
-      box-shadow: inset 0 1px 3px rgba(0,0,0,0.18);
-      border: 1px solid var(--dpad-border);
+      background:
+        linear-gradient(45deg,  transparent calc(50% - 0.5px), var(--dpad-sep) calc(50% - 0.5px), var(--dpad-sep) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        linear-gradient(-45deg, transparent calc(50% - 0.5px), var(--dpad-sep) calc(50% - 0.5px), var(--dpad-sep) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        var(--key-nav);
+      border: 1px solid var(--key-nav-border);
+      box-shadow: 0 2px 0 var(--key-nav-shadow), inset 0 1px 2px rgba(255,255,255,0.35);
+    }
+    @supports (width: 1cqw) {
+      .dpad { --dp: min(100cqw, 100cqh); }
+    }
+    /* Moyeu central purement décoratif (ne bloque pas le toucher) */
+    .dpad::after {
+      content: "";
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 30%; height: 30%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--dpad-hub);
+      border: 1px solid var(--key-nav-border);
+      pointer-events: none;
+    }
+
+    .dpad-btn {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-appearance: none;
+      appearance: none;
+      -webkit-touch-callout: none;
+    }
+    .dpad-btn.up    { clip-path: polygon(0 0, 100% 0, 50% 50%); }
+    .dpad-btn.down  { clip-path: polygon(0 100%, 100% 100%, 50% 50%); }
+    .dpad-btn.left  { clip-path: polygon(0 0, 0 100%, 50% 50%); }
+    .dpad-btn.right { clip-path: polygon(100% 0, 100% 100%, 50% 50%); }
+    .dpad-btn:active, .dpad-btn.pressed { background: var(--dpad-press); }
+
+    /* Flèches : triangles CSS identiques dans les 4 directions */
+    .dpad-btn i {
+      position: absolute;
+      width: 0; height: 0;
+      border-style: solid;
+      border-color: transparent;
+      pointer-events: none;
+    }
+    .dpad-btn.up i {
+      left: 50%; top: 11%;
+      transform: translateX(-50%);
+      border-width: 0 calc(var(--dp) * 0.085) calc(var(--dp) * 0.13) calc(var(--dp) * 0.085);
+      border-bottom-color: var(--dpad-arrow);
+    }
+    .dpad-btn.down i {
+      left: 50%; bottom: 11%;
+      transform: translateX(-50%);
+      border-width: calc(var(--dp) * 0.13) calc(var(--dp) * 0.085) 0 calc(var(--dp) * 0.085);
+      border-top-color: var(--dpad-arrow);
+    }
+    .dpad-btn.left i {
+      top: 50%; left: 11%;
+      transform: translateY(-50%);
+      border-width: calc(var(--dp) * 0.085) calc(var(--dp) * 0.13) calc(var(--dp) * 0.085) 0;
+      border-right-color: var(--dpad-arrow);
+    }
+    .dpad-btn.right i {
+      top: 50%; right: 11%;
+      transform: translateY(-50%);
+      border-width: calc(var(--dp) * 0.085) 0 calc(var(--dp) * 0.085) calc(var(--dp) * 0.13);
+      border-left-color: var(--dpad-arrow);
     }
 
     .key {
@@ -347,151 +431,6 @@
     .key.enter { background: var(--key-op); }
     .key.enter .main-lbl { font-size: calc(clamp(11.5px, 1.75vh, 16px) * var(--font-scale)); font-weight: 700; }
 
-    .key.nav {
-      background: #c8cdd5;
-      border: 1px solid #aeb4bd;
-      border-radius: 50%;
-      padding: 0;
-      justify-content: center;
-      font-size: clamp(10px, 1.5vh, 14px);
-      box-shadow: 0 1px 0 #9399a3;
-    }
-    .key.nav .main-lbl { font-size: calc(clamp(10px, 1.5vh, 14px) * var(--font-scale)); }
-
-    /* Modale */
-    #modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.84);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      z-index: 100;
-      padding: 12px;
-    }
-    #modal-overlay.open { display: flex; }
-
-    #modal-box {
-      background: #23252a;
-      border: 1px solid #3c4048;
-      border-radius: 14px;
-      padding: 18px;
-      width: min(350px, 94vw);
-      max-height: 92vh;
-      overflow-y: auto;
-      color: #f1f3f5;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.65);
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    #modal-box h3 { margin: 0; font-size: 16px; text-align: center; color: #fff; }
-    .modal-version { font-size: 11px; color: #74c0fc; text-align: center; }
-    .modal-status { font-size: 12px; color: #adb5bd; text-align: center; }
-
-    .zoom-panel {
-      background: #191b1f;
-      border: 1px solid #32363e;
-      border-radius: 9px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-    .slider-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .zoom-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: #dee2e6;
-      font-weight: 600;
-    }
-    .zoom-val {
-      color: #74c0fc;
-      font-family: monospace;
-      font-size: 12px;
-    }
-    .zoom-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .zoom-controls input[type="range"] {
-      flex: 1;
-      accent-color: #1b6ca8;
-      cursor: pointer;
-    }
-    .z-step {
-      background: #32363e;
-      color: #fff;
-      border: 1px solid #494e59;
-      border-radius: 6px;
-      width: 30px;
-      height: 28px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    .zoom-presets {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .z-preset {
-      background: #2b2f37;
-      color: #e9ecef;
-      border: 1px solid #424752;
-      border-radius: 6px;
-      padding: 7px 8px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .z-preset.active {
-      background: #1b6ca8;
-      border-color: #339af0;
-      color: #fff;
-    }
-
-    #diag-box {
-      background: #16181c;
-      border: 1px solid #32363e;
-      border-radius: 6px;
-      padding: 8px;
-      font-family: monospace;
-      font-size: 10.5px;
-      color: #a9e34b;
-      max-height: 110px;
-      white-space: pre-wrap;
-      overflow-y: auto;
-      word-break: break-all;
-    }
-
-    .m-btn {
-      background: #32363e;
-      color: #fff;
-      border: 1px solid #494e59;
-      padding: 11px 14px;
-      border-radius: 8px;
-      font-size: 14px;
-      cursor: pointer;
-      text-align: center;
-      font-weight: 600;
-      display: block;
-    }
-    .m-btn:hover { background: #3e434d; }
-    .m-btn.primary { background: #1b6ca8; border-color: #2684c7; }
-    .m-btn.danger { background: #7a2626; border-color: #9e3333; }
-    .m-btn.close { background: transparent; border-color: #444; color: #aaa; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -505,11 +444,11 @@
     <div id="screen-bezel">
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v3.5)</strong>
+        <strong>Aucune ROM chargée (v3.6)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
-          <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
         </div>
+        <div id="boot-msg"></div>
       </div>
     </div>
 
@@ -569,15 +508,10 @@
 
         <div class="dpad-wrap">
           <div class="dpad">
-            <div></div>
-            <button class="key nav" data-r="7" data-c="3"><span class="main-lbl">▲</span></button>
-            <div></div>
-            <button class="key nav" data-r="7" data-c="1"><span class="main-lbl">◄</span></button>
-            <div></div>
-            <button class="key nav" data-r="7" data-c="2"><span class="main-lbl">►</span></button>
-            <div></div>
-            <button class="key nav" data-r="7" data-c="0"><span class="main-lbl">▼</span></button>
-            <div></div>
+            <button class="dpad-btn up"    data-r="7" data-c="3" aria-label="Haut"><i></i></button>
+            <button class="dpad-btn left"  data-r="7" data-c="1" aria-label="Gauche"><i></i></button>
+            <button class="dpad-btn right" data-r="7" data-c="2" aria-label="Droite"><i></i></button>
+            <button class="dpad-btn down"  data-r="7" data-c="0" aria-label="Bas"><i></i></button>
           </div>
         </div>
       </div>
@@ -753,114 +687,31 @@
   </div>
   </div>
 
-  <!-- Modale -->
-  <div id="modal-overlay">
-    <div id="modal-box">
-      <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v3.5</div>
-      <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
-
-      <div class="zoom-panel">
-        <div class="zoom-presets">
-          <button type="button" class="z-preset" id="btn-theme-white">Calculatrice Blanche</button>
-          <button type="button" class="z-preset" id="btn-theme-black">Calculatrice Noire</button>
-        </div>
-
-        <div class="zoom-presets">
-          <button type="button" class="z-preset" id="btn-icon-white">Icône Blanche</button>
-          <button type="button" class="z-preset" id="btn-icon-black">Icône Noire</button>
-        </div>
-
-        <div class="zoom-presets">
-          <button type="button" class="z-preset" id="btn-iphone-mode">Mode iPhone (Plein fond)</button>
-          <button type="button" class="z-preset" id="btn-desktop-mode">Mode Boîtier (Cadre)</button>
-        </div>
-
-        <div class="slider-row">
-          <div class="zoom-header">
-            <span>Zoom (rapport H/L conservé)</span>
-            <span class="zoom-val" id="zoom-val-label">100%</span>
-          </div>
-          <div class="zoom-controls">
-            <button type="button" class="z-step" id="btn-zoom-out">−</button>
-            <input type="range" id="zoom-slider" min="70" max="115" step="1" value="100">
-            <button type="button" class="z-step" id="btn-zoom-in">+</button>
-          </div>
-        </div>
-
-        <div class="slider-row">
-          <div class="zoom-header">
-            <span>Taille des caractères (touches)</span>
-            <span class="zoom-val" id="font-val-label">100%</span>
-          </div>
-          <div class="zoom-controls">
-            <button type="button" class="z-step" id="btn-font-out">−</button>
-            <input type="range" id="font-slider" min="75" max="135" step="1" value="100">
-            <button type="button" class="z-step" id="btn-font-in">+</button>
-          </div>
-        </div>
-
-        <div class="slider-row">
-          <div class="zoom-header">
-            <span>Placement vertical</span>
-            <span class="zoom-val" id="posy-val-label">0 px</span>
-          </div>
-          <div class="zoom-controls">
-            <button type="button" class="z-step" id="btn-posy-up">▲</button>
-            <input type="range" id="posy-slider" min="-100" max="100" step="1" value="0">
-            <button type="button" class="z-step" id="btn-posy-down">▼</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="diag-box">Initialisation...</div>
-
-      <label for="romFileInput" class="m-btn primary">Charger un fichier .rom</label>
-
-      <button type="button" class="m-btn" id="btn-reload">Reset / Recharger la ROM</button>
-      <button type="button" class="m-btn" id="btn-fullscreen">Plein écran (TNI)</button>
-      <button type="button" class="m-btn danger" id="btn-clear-db">Effacer la ROM mémorisée</button>
-      <button type="button" class="m-btn close" id="btn-close-modal">Fermer</button>
-    </div>
-  </div>
-
   <script>
-    const APP_VERSION = 'v3.5';
-    const screenZone = document.getElementById('screen-bezel');
-    const modal = document.getElementById('modal-overlay');
+    const APP_VERSION = 'v3.6';
     const bootHint = document.getElementById('boot-hint');
-    const romStatus = document.getElementById('rom-status');
-    const diagBox = document.getElementById('diag-box');
+    const bootMsg = document.getElementById('boot-msg');
     const canvas = document.getElementById('lcd');
     const ctx = canvas.getContext('2d');
 
-    // ---------- Réglages Mode iPhone, Zoom (rapport H/L conservé) & Placement vertical ----------
-    const zoomSlider = document.getElementById('zoom-slider');
-    const zoomValLabel = document.getElementById('zoom-val-label');
-    const fontSlider = document.getElementById('font-slider');
-    const fontValLabel = document.getElementById('font-val-label');
-    const posySlider = document.getElementById('posy-slider');
-    const posyValLabel = document.getElementById('posy-val-label');
-    const btnThemeWhite = document.getElementById('btn-theme-white');
-    const btnThemeBlack = document.getElementById('btn-theme-black');
-    const btnIconWhite = document.getElementById('btn-icon-white');
-    const btnIconBlack = document.getElementById('btn-icon-black');
-    const btnIphoneMode = document.getElementById('btn-iphone-mode');
-    const btnDesktopMode = document.getElementById('btn-desktop-mode');
-
+    // ---------- Affichage : applique les réglages déjà mémorisés (plus de fenêtre de réglages) ----------
     const isMobileDefault = window.matchMedia('(max-width: 600px)').matches;
-    let calcTheme = localStorage.getItem('ti83_calc_theme') || 'white';
-    let iconTheme = localStorage.getItem('ti83_icon_theme') || 'white';
-    let uiZoom = parseInt(localStorage.getItem('ti83_ui_zoom') || '100', 10);
-    let uiFontZoom = parseInt(localStorage.getItem('ti83_ui_font') || '100', 10);
-    let uiPosY = parseInt(localStorage.getItem('ti83_ui_posy') || '0', 10);
-    let iphoneMode = (localStorage.getItem('ti83_iphone_mode') ?? (isMobileDefault ? '1' : '0')) === '1';
+    const calcTheme = localStorage.getItem('ti83_calc_theme') || 'white';
+    const iconTheme = localStorage.getItem('ti83_icon_theme') || 'white';
+    const uiZoom = parseInt(localStorage.getItem('ti83_ui_zoom') || '100', 10);
+    const uiFontZoom = parseInt(localStorage.getItem('ti83_ui_font') || '100', 10);
+    const uiPosY = parseInt(localStorage.getItem('ti83_ui_posy') || '0', 10);
+    const iphoneMode = (localStorage.getItem('ti83_iphone_mode') ?? (isMobileDefault ? '1' : '0')) === '1';
 
-    function applyDisplaySettings() {
+    (function applyDisplaySettings() {
       const isBlack = (calcTheme === 'black');
       document.documentElement.classList.toggle('theme-black', isBlack);
       document.documentElement.classList.toggle('iphone-mode', iphoneMode);
       document.body.classList.toggle('iphone-mode', iphoneMode);
+
+      // Barre d'état iOS / Dynamic Island : blanche en thème blanc, noire en thème noir
+      const mt = document.getElementById('meta-theme');
+      if (mt) mt.setAttribute('content', isBlack ? '#000000' : '#f2f3f5');
 
       const appleIconLink = document.getElementById('link-apple-icon');
       const favIconLink = document.getElementById('link-favicon');
@@ -870,104 +721,7 @@
       document.documentElement.style.setProperty('--zoom-scale', (uiZoom / 100).toFixed(2));
       document.documentElement.style.setProperty('--font-scale', (uiFontZoom / 100).toFixed(2));
       document.documentElement.style.setProperty('--offset-y', uiPosY + 'px');
-
-      zoomSlider.value = String(uiZoom);
-      zoomValLabel.textContent = uiZoom + '%';
-      fontSlider.value = String(uiFontZoom);
-      fontValLabel.textContent = uiFontZoom + '%';
-      posySlider.value = String(uiPosY);
-      posyValLabel.textContent = (uiPosY > 0 ? '+' : '') + uiPosY + ' px';
-
-      btnThemeWhite.classList.toggle('active', !isBlack);
-      btnThemeBlack.classList.toggle('active', isBlack);
-      btnIconWhite.classList.toggle('active', iconTheme === 'white');
-      btnIconBlack.classList.toggle('active', iconTheme === 'black');
-      btnIphoneMode.classList.toggle('active', iphoneMode);
-      btnDesktopMode.classList.toggle('active', !iphoneMode);
-
-      localStorage.setItem('ti83_calc_theme', calcTheme);
-      localStorage.setItem('ti83_icon_theme', iconTheme);
-      localStorage.setItem('ti83_ui_zoom', String(uiZoom));
-      localStorage.setItem('ti83_ui_font', String(uiFontZoom));
-      localStorage.setItem('ti83_ui_posy', String(uiPosY));
-      localStorage.setItem('ti83_iphone_mode', iphoneMode ? '1' : '0');
-    }
-
-    btnThemeWhite.addEventListener('click', () => {
-      calcTheme = 'white';
-      applyDisplaySettings();
-    });
-    btnThemeBlack.addEventListener('click', () => {
-      calcTheme = 'black';
-      applyDisplaySettings();
-    });
-    btnIconWhite.addEventListener('click', () => {
-      iconTheme = 'white';
-      applyDisplaySettings();
-    });
-    btnIconBlack.addEventListener('click', () => {
-      iconTheme = 'black';
-      applyDisplaySettings();
-    });
-
-    zoomSlider.addEventListener('input', () => {
-      uiZoom = parseInt(zoomSlider.value, 10);
-      applyDisplaySettings();
-    });
-
-    document.getElementById('btn-zoom-out').addEventListener('click', () => {
-      uiZoom = Math.max(70, uiZoom - 1);
-      applyDisplaySettings();
-    });
-
-    document.getElementById('btn-zoom-in').addEventListener('click', () => {
-      uiZoom = Math.min(115, uiZoom + 1);
-      applyDisplaySettings();
-    });
-
-    fontSlider.addEventListener('input', () => {
-      uiFontZoom = parseInt(fontSlider.value, 10);
-      applyDisplaySettings();
-    });
-
-    document.getElementById('btn-font-out').addEventListener('click', () => {
-      uiFontZoom = Math.max(75, uiFontZoom - 2);
-      applyDisplaySettings();
-    });
-
-    document.getElementById('btn-font-in').addEventListener('click', () => {
-      uiFontZoom = Math.min(135, uiFontZoom + 2);
-      applyDisplaySettings();
-    });
-
-    posySlider.addEventListener('input', () => {
-      uiPosY = parseInt(posySlider.value, 10);
-      applyDisplaySettings();
-    });
-
-    document.getElementById('btn-posy-up').addEventListener('click', () => {
-      uiPosY = Math.max(-100, uiPosY - 2);
-      applyDisplaySettings();
-    });
-
-    document.getElementById('btn-posy-down').addEventListener('click', () => {
-      uiPosY = Math.min(100, uiPosY + 2);
-      applyDisplaySettings();
-    });
-
-    btnIphoneMode.addEventListener('click', () => {
-      iphoneMode = true;
-      applyDisplaySettings();
-    });
-
-    btnDesktopMode.addEventListener('click', () => {
-      iphoneMode = false;
-      uiZoom = 100;
-      uiPosY = 0;
-      applyDisplaySettings();
-    });
-
-    applyDisplaySettings();
+    })();
 
     // ---------- Moteur & Diagnostic ----------
     let lastError = '';
@@ -976,12 +730,12 @@
     let lastT = 0;
     let acc = 0;
     let frameCount = 0;
-    let litPixels = 0;
     let currentRomBuffer = null;
     let currentRomName = 'CE.rom';
 
     function logDiag(msg) {
-      diagBox.textContent = msg;
+      console.log('[TI-83 CE] ' + msg);
+      if (bootHint.style.display !== 'none') bootMsg.textContent = msg;
     }
 
     function heapBuffer() {
@@ -1003,89 +757,6 @@
         return new TextDecoder().decode(new Uint8Array(buf, Module._emsc_log_ptr(), len));
       } catch (e) { return ''; }
     }
-
-    function diagText() {
-      if (!engineReady()) return 'Moteur WASM en cours de chargement...';
-      const h = (v, n) => (v >>> 0).toString(16).toUpperCase().padStart(n, '0');
-      const i = (k) => Module._emsc_info(k);
-      const lines = [
-        'PC=0x' + h(i(1), 6) + ' | ' + (running ? 'émulation en cours' : 'arrêtée') + ' | ' + APP_VERSION,
-        'frames=' + frameCount + ' | pixels allumés=' + litPixels + '/76800',
-        'off=' + i(2) + ' lcdCtl=0x' + h(i(3), 8) + ' panel=0x' + h(i(4), 2) +
-          ' port5=0x' + h(i(5), 2) + ' bl=' + (i(6) / 1000).toFixed(2)
-      ];
-      if (lastError) lines.push('ERREUR: ' + lastError);
-      const log = cemuLog().trim().split('\n').slice(-4).join('\n');
-      if (log) lines.push(log);
-      return lines.join('\n');
-    }
-
-    let diagTimer = null;
-    function openMenu() {
-      logDiag(diagText());
-      modal.classList.add('open');
-      clearInterval(diagTimer);
-      diagTimer = setInterval(() => logDiag(diagText()), 500);
-    }
-    function closeMenu() {
-      modal.classList.remove('open');
-      clearInterval(diagTimer);
-    }
-
-    document.getElementById('btn-boot-menu').addEventListener('click', openMenu);
-
-    // Ouverture du menu par double appui (ou appui long 500 ms) sur l'écran LCD
-    let pressTimer = null;
-    let lastTapTime = 0;
-
-    screenZone.addEventListener('dblclick', (e) => {
-      e.preventDefault();
-      openMenu();
-    });
-
-    screenZone.addEventListener('touchstart', (e) => {
-      if (e.target.closest('button, label')) return;
-      const now = Date.now();
-      if (now - lastTapTime < 350) {
-        clearTimeout(pressTimer);
-        openMenu();
-        lastTapTime = 0;
-        return;
-      }
-      lastTapTime = now;
-      clearTimeout(pressTimer);
-      pressTimer = setTimeout(openMenu, 500);
-    }, { passive: true });
-
-    ['touchend', 'touchcancel', 'touchmove'].forEach(evt => {
-      screenZone.addEventListener(evt, () => clearTimeout(pressTimer), { passive: true });
-    });
-
-    canvas.addEventListener('mousedown', () => {
-      clearTimeout(pressTimer);
-      pressTimer = setTimeout(openMenu, 550);
-    });
-    ['mouseup', 'mouseleave'].forEach(evt => {
-      canvas.addEventListener(evt, () => clearTimeout(pressTimer));
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        modal.classList.contains('open') ? closeMenu() : openMenu();
-      }
-    });
-
-    document.getElementById('btn-close-modal').addEventListener('click', closeMenu);
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeMenu(); });
-
-    document.getElementById('btn-fullscreen').addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen();
-      }
-      closeMenu();
-    });
 
     // ---------- Persistance IndexedDB ----------
     const DB_NAME = 'TI83CE_WebDB';
@@ -1123,17 +794,6 @@
       } catch (e) { return null; }
     }
 
-    async function clearRomDB() {
-      try {
-        const db = await openDB();
-        await new Promise((res) => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).delete('active_rom');
-          tx.oncomplete = res; tx.onerror = res;
-        });
-      } catch (e) {}
-    }
-
     // ---------- Boucle principale ----------
     function drawFrame() {
       const ptr = Module._emsc_get_frame();
@@ -1142,12 +802,6 @@
       const px = new Uint8ClampedArray(buf, ptr, 320 * 240 * 4);
       ctx.putImageData(new ImageData(px, 320, 240), 0, 0);
       frameCount++;
-      if (modal.classList.contains('open')) {
-        const u32 = new Uint32Array(buf, ptr, 320 * 240);
-        let n = 0;
-        for (let k = 0; k < u32.length; k += 7) if ((u32[k] & 0x00FFFFFF) !== 0) n++;
-        litPixels = n * 7;
-      }
     }
 
     function mainLoop(t) {
@@ -1179,7 +833,6 @@
       currentRomBuffer = uint8Array;
       currentRomName = fileName;
       bootHint.style.display = 'none';
-      romStatus.textContent = `ROM active : ${fileName} (${(uint8Array.byteLength / 1048576).toFixed(2)} Mo)`;
       running = false;
       lastError = '';
       frameCount = 0;
@@ -1217,29 +870,11 @@
       const buf = new Uint8Array(await file.arrayBuffer());
       await saveRomToDB(buf, file.name);
       bootRom(buf, file.name);
-      closeMenu();
       e.target.value = '';
     });
 
-    document.getElementById('btn-reload').addEventListener('click', () => {
-      if (currentRomBuffer) {
-        bootRom(currentRomBuffer, currentRomName);
-        closeMenu();
-      }
-    });
-
-    document.getElementById('btn-clear-db').addEventListener('click', async () => {
-      await clearRomDB();
-      currentRomBuffer = null;
-      running = false;
-      romStatus.textContent = 'Aucune ROM en mémoire';
-      bootHint.style.display = 'flex';
-      ctx.clearRect(0, 0, 320, 240);
-      closeMenu();
-    });
-
     // ---------- Clavier ----------
-    document.querySelectorAll('.key[data-r]').forEach(btn => {
+    document.querySelectorAll('.key[data-r], .dpad-btn[data-r]').forEach(btn => {
       const r = parseInt(btn.dataset.r, 10);
       const c = parseInt(btn.dataset.c, 10);
       let down = false;
@@ -1282,11 +917,9 @@
       }
     };
     document.addEventListener("touchmove", (e) => {
-      if (!modal.classList.contains("open")) {
-        e.preventDefault();
-      }
+      e.preventDefault();
     }, { passive: false });
   </script>
-  <script src="CEmu.js" onerror="document.getElementById('diag-box').textContent='Erreur 404: CEmu.js introuvable.'"></script>
+  <script src="CEmu.js" onerror="document.getElementById('boot-msg').textContent='Erreur 404: CEmu.js introuvable.'"></script>
 </body>
 </html>

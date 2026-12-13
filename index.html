@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="theme-color" content="#0d0e10">
-  <title>TI-83 Premium CE (v2.3)</title>
+  <meta name="theme-color" content="#f2f3f5">
+  <title>TI-83 Premium CE (v2.4)</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
-      --bg-app: #0d0e10;
+      --bg-app: #111215;
       --bg-shell: #f2f3f5;
       --bg-bezel: #0d0e10;
       --key-light: #ffffff;
@@ -18,10 +18,11 @@
       --key-fn: #ebedf0;
       --key-blue: #1a73b8;
       --key-green: #68b030;
-      --lbl-blue: #1665a3;
-      --lbl-green: #4c8c1d;
-      --zoom-pct: 100%;
-      --key-gap: 0.45vh;
+      --lbl-blue: #1464a5;
+      --lbl-green: #488c1a;
+      --zoom-scale: 1;
+      --offset-y: 0px;
+      --key-gap: 5px;
     }
 
     * {
@@ -34,23 +35,16 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: #0d0e10;
+      background: var(--bg-app);
       width: 100%;
       height: 100dvh;
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Bande opaque en haut pour supprimer tout flou de barre d'état iOS */
-    #top-safe-cover {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: env(safe-area-inset-top, 0px);
-      background: #0d0e10;
-      z-index: 90;
-      pointer-events: none;
+    /* Mode iPhone : fond prolongé en blanc (#f2f3f5, identique au boîtier) jusqu'aux bords de l'écran */
+    html.iphone-mode, body.iphone-mode {
+      background: var(--bg-shell);
     }
 
     body {
@@ -58,39 +52,42 @@
       justify-content: center;
       align-items: center;
       padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
+    /* Boîtier conservant toujours son rapport hauteur/largeur (aspect-ratio: 9 / 20.6) */
     #calc-shell {
-      height: calc(99dvh - env(safe-area-inset-top, 0px));
-      aspect-ratio: 9 / 20.5;
-      max-width: 99vw;
+      height: calc(99dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      aspect-ratio: 9 / 20.6;
+      max-width: 98vw;
       background: var(--bg-shell);
-      border-radius: 20px;
-      padding: 1vh 1.2vh calc(1.2vh + env(safe-area-inset-bottom, 0px));
+      border-radius: 22px;
+      padding: 10px 10px 12px;
       display: flex;
       flex-direction: column;
       box-shadow: 0 20px 50px rgba(0,0,0,0.75);
       border: 2px solid #222;
+      position: relative;
+      /* Zoom homothétique (garde le rapport hauteur/largeur) + placement vertical */
+      zoom: var(--zoom-scale);
+      top: var(--offset-y);
     }
 
-    /* Mode Bords iPhone : occupe la largeur/hauteur réglée sans transform:scale (préserve le tactile iOS) */
-    body.edge-to-edge #calc-shell {
-      width: var(--zoom-pct);
-      height: calc((100dvh - env(safe-area-inset-top, 0px)) * var(--zoom-factor, 1));
-      max-width: 100vw;
-      max-height: calc(100dvh - env(safe-area-inset-top, 0px));
-      aspect-ratio: unset;
-      border-radius: 0;
+    /* En mode iPhone : suppression du cadre noir extérieur et de l'ombre, fusion avec le fond blanc */
+    body.iphone-mode #calc-shell {
       border: none;
       box-shadow: none;
-      padding: 0.5vh max(5px, env(safe-area-inset-left, 5px)) calc(0.8vh + env(safe-area-inset-bottom, 0px)) max(5px, env(safe-area-inset-right, 5px));
+      border-radius: 0;
+      max-width: 100vw;
+      height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      padding: 6px 7px 8px;
     }
 
     #screen-bezel {
       background: var(--bg-bezel);
-      padding: 0.6vh 0.9vh 0.8vh;
-      border-radius: 12px 12px 8px 8px;
-      margin-bottom: 0.75vh;
+      padding: 7px 9px 9px;
+      border-radius: 14px 14px 10px 10px;
+      margin-bottom: 8px;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -103,18 +100,18 @@
       justify-content: space-between;
       align-items: center;
       color: #d8dce3;
-      font-size: clamp(9px, 1.3vh, 12px);
-      padding: 0 2px 0.45vh;
+      font-size: 11px;
+      padding: 0 2px 6px;
       letter-spacing: 0.3px;
     }
-    #brand-header .ti { font-weight: 700; font-size: clamp(8px, 1.1vh, 10px); color: #adb5bd; }
-    #brand-header .model { font-weight: 600; }
+    #brand-header .ti { font-weight: 700; font-size: 9.5px; color: #adb5bd; letter-spacing: 0.5px; }
+    #brand-header .model { font-weight: 600; font-size: 11px; color: #e9ecef; }
     #btn-menu-top {
       background: #23262d;
-      color: #d8dce3;
+      color: #e9ecef;
       border: 1px solid #3c404a;
-      border-radius: 5px;
-      padding: 2px 7px;
+      border-radius: 6px;
+      padding: 3px 8px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
@@ -127,12 +124,12 @@
       display: block;
       image-rendering: pixelated;
       cursor: pointer;
-      border-radius: 2px;
+      border-radius: 3px;
     }
 
     #boot-hint {
       position: absolute;
-      inset: 26px 6px 6px 6px;
+      inset: 30px 7px 7px 7px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -169,6 +166,7 @@
       border-color: #495057;
     }
 
+    /* Clavier haute lisibilité fidèle à l'aperçu */
     #keypad-area {
       flex: 1;
       display: flex;
@@ -187,7 +185,7 @@
     }
 
     .row-5.fn-row {
-      flex: 0.82;
+      flex: 0.86;
     }
 
     .top-cluster {
@@ -212,6 +210,7 @@
       justify-content: center;
       align-items: center;
       min-height: 0;
+      padding: 1px;
     }
 
     .dpad {
@@ -224,18 +223,19 @@
       gap: 2px;
       background: #dcdfe4;
       border-radius: 50%;
-      padding: 4px;
-      box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+      padding: 5px;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.18);
+      border: 1px solid #c9cdd4;
     }
 
     .key {
       background: var(--key-light);
       color: #111;
-      border: 1px solid #c5c9d0;
-      border-radius: 7px;
-      padding: 2px 3px 3px;
+      border: 1px solid #c9cdd4;
+      border-radius: 8px;
+      padding: 3px 4px 4px;
       cursor: pointer;
-      box-shadow: 0 2px 0 #b0b5bd;
+      box-shadow: 0 2px 0 #b4b9c2;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -248,14 +248,15 @@
     .key:active, .key.pressed {
       transform: translateY(1px);
       box-shadow: none;
-      background: #dfe3e8;
+      background: #e2e6ec;
     }
 
     .sub-labels {
       width: 100%;
       display: flex;
       justify-content: space-between;
-      font-size: clamp(7px, 1.05vh, 10px);
+      align-items: center;
+      font-size: clamp(7.5px, 1.15vh, 10.5px);
       line-height: 1;
       font-weight: 700;
       padding: 0 1px;
@@ -266,24 +267,39 @@
     .lbl-alpha { color: var(--lbl-green); }
 
     .main-lbl {
-      font-size: clamp(11px, 1.7vh, 16px);
-      font-weight: 600;
+      font-size: clamp(12px, 1.85vh, 17px);
+      font-weight: 700;
       line-height: 1.05;
       margin: auto 0;
+      color: #111;
     }
 
     .key.fn-top { background: var(--key-fn); }
-    .key.fn-top .main-lbl { font-size: clamp(9.5px, 1.4vh, 13px); }
+    .key.fn-top .main-lbl { font-size: clamp(10.5px, 1.55vh, 14px); font-weight: 700; }
 
-    .key.blue { background: var(--key-blue); color: #fff; border-color: #13578c; box-shadow: 0 2px 0 #0e426b; justify-content: center; }
-    .key.green { background: var(--key-green); color: #fff; border-color: #4f8a22; box-shadow: 0 2px 0 #3b6918; }
+    .key.blue {
+      background: var(--key-blue);
+      color: #fff;
+      border-color: #13578c;
+      box-shadow: 0 2px 0 #0e426b;
+      justify-content: center;
+    }
+    .key.blue .main-lbl { color: #fff; font-size: clamp(13px, 1.95vh, 18px); }
+
+    .key.green {
+      background: var(--key-green);
+      color: #fff;
+      border-color: #4f8a22;
+      box-shadow: 0 2px 0 #3b6918;
+    }
+    .key.green .main-lbl { color: #fff; font-size: clamp(13px, 1.95vh, 18px); }
     .key.green .lbl-2nd { color: #eaffd9; }
 
-    .key.num .main-lbl { font-size: clamp(14px, 2.2vh, 21px); font-weight: 700; }
+    .key.num .main-lbl { font-size: clamp(15px, 2.3vh, 22px); font-weight: 700; }
     .key.op { background: var(--key-op); }
-    .key.op .main-lbl { font-size: clamp(14px, 2.2vh, 21px); }
+    .key.op .main-lbl { font-size: clamp(15px, 2.3vh, 22px); font-weight: 700; }
     .key.enter { background: var(--key-op); }
-    .key.enter .main-lbl { font-size: clamp(11px, 1.65vh, 15px); font-weight: 700; }
+    .key.enter .main-lbl { font-size: clamp(11.5px, 1.75vh, 16px); font-weight: 700; }
 
     .key.nav {
       background: #c8cdd5;
@@ -294,6 +310,7 @@
       font-size: clamp(10px, 1.5vh, 14px);
       box-shadow: 0 1px 0 #9399a3;
     }
+    .key.nav .main-lbl { font-size: clamp(10px, 1.5vh, 14px); }
 
     /* Modale */
     #modal-overlay {
@@ -334,7 +351,12 @@
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
     .zoom-header {
       display: flex;
@@ -383,7 +405,7 @@
       color: #e9ecef;
       border: 1px solid #424752;
       border-radius: 6px;
-      padding: 6px 8px;
+      padding: 7px 8px;
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
@@ -427,9 +449,8 @@
   </style>
 </head>
 <body>
-  <div id="top-safe-cover"></div>
 
-  <!-- Input fichier natif accessible via label for="romFileInput" (100% compatible iOS Safari / PWA) -->
+  <!-- Input fichier natif accessible via label for="romFileInput" -->
   <input type="file" id="romFileInput" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;">
 
   <div id="calc-shell">
@@ -441,7 +462,7 @@
       </div>
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v2.3)</strong>
+        <strong>Aucune ROM chargée (v2.4)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
           <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
@@ -506,13 +527,13 @@
         <div class="dpad-wrap">
           <div class="dpad">
             <div></div>
-            <button class="key nav" data-r="7" data-c="3">▲</button>
+            <button class="key nav" data-r="7" data-c="3"><span class="main-lbl">▲</span></button>
             <div></div>
-            <button class="key nav" data-r="7" data-c="1">◄</button>
+            <button class="key nav" data-r="7" data-c="1"><span class="main-lbl">◄</span></button>
             <div></div>
-            <button class="key nav" data-r="7" data-c="2">►</button>
+            <button class="key nav" data-r="7" data-c="2"><span class="main-lbl">►</span></button>
             <div></div>
-            <button class="key nav" data-r="7" data-c="0">▼</button>
+            <button class="key nav" data-r="7" data-c="0"><span class="main-lbl">▼</span></button>
             <div></div>
           </div>
         </div>
@@ -692,22 +713,37 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v2.3</div>
+      <div class="modal-version">Version v2.4</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
 
       <div class="zoom-panel">
-        <div class="zoom-header">
-          <span>Zoom / Cadrage écran</span>
-          <span class="zoom-val" id="zoom-val-label">Bords iPhone · 100%</span>
-        </div>
-        <div class="zoom-controls">
-          <button type="button" class="z-step" id="btn-zoom-out">−</button>
-          <input type="range" id="zoom-slider" min="85" max="100" step="1" value="100">
-          <button type="button" class="z-step" id="btn-zoom-in">+</button>
-        </div>
         <div class="zoom-presets">
-          <button type="button" class="z-preset" id="btn-edge-mode">Bords iPhone (100%)</button>
-          <button type="button" class="z-preset" id="btn-ratio-mode">Format Boîtier</button>
+          <button type="button" class="z-preset" id="btn-iphone-mode">Mode iPhone (Fond blanc)</button>
+          <button type="button" class="z-preset" id="btn-desktop-mode">Mode Boîtier (Fond sombre)</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="zoom-header">
+            <span>Zoom (rapport H/L conservé)</span>
+            <span class="zoom-val" id="zoom-val-label">100%</span>
+          </div>
+          <div class="zoom-controls">
+            <button type="button" class="z-step" id="btn-zoom-out">−</button>
+            <input type="range" id="zoom-slider" min="80" max="125" step="1" value="100">
+            <button type="button" class="z-step" id="btn-zoom-in">+</button>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="zoom-header">
+            <span>Placement vertical</span>
+            <span class="zoom-val" id="posy-val-label">0 px</span>
+          </div>
+          <div class="zoom-controls">
+            <button type="button" class="z-step" id="btn-posy-up">▲</button>
+            <input type="range" id="posy-slider" min="-80" max="80" step="1" value="0">
+            <button type="button" class="z-step" id="btn-posy-down">▼</button>
+          </div>
         </div>
       </div>
 
@@ -723,7 +759,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.3';
+    const APP_VERSION = 'v2.4';
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
     const romStatus = document.getElementById('rom-status');
@@ -731,57 +767,84 @@
     const canvas = document.getElementById('lcd');
     const ctx = canvas.getContext('2d');
 
-    // ---------- Réglage de Zoom & Mode Bords iPhone ----------
+    // ---------- Réglages Mode iPhone, Zoom (rapport H/L conservé) & Placement vertical ----------
     const zoomSlider = document.getElementById('zoom-slider');
     const zoomValLabel = document.getElementById('zoom-val-label');
-    const btnEdgeMode = document.getElementById('btn-edge-mode');
-    const btnRatioMode = document.getElementById('btn-ratio-mode');
+    const posySlider = document.getElementById('posy-slider');
+    const posyValLabel = document.getElementById('posy-val-label');
+    const btnIphoneMode = document.getElementById('btn-iphone-mode');
+    const btnDesktopMode = document.getElementById('btn-desktop-mode');
 
     const isMobileDefault = window.matchMedia('(max-width: 600px)').matches;
     let uiZoom = parseInt(localStorage.getItem('ti83_ui_zoom') || '100', 10);
-    if (uiZoom > 100) uiZoom = 100;
-    let edgeToEdge = (localStorage.getItem('ti83_edge_mode') ?? (isMobileDefault ? '1' : '0')) === '1';
+    let uiPosY = parseInt(localStorage.getItem('ti83_ui_posy') || '0', 10);
+    let iphoneMode = (localStorage.getItem('ti83_iphone_mode') ?? (isMobileDefault ? '1' : '0')) === '1';
 
-    function applyZoomSettings() {
-      document.body.classList.toggle('edge-to-edge', edgeToEdge);
-      document.documentElement.style.setProperty('--zoom-pct', uiZoom + '%');
-      document.documentElement.style.setProperty('--zoom-factor', (uiZoom / 100).toFixed(2));
+    function applyDisplaySettings() {
+      document.documentElement.classList.toggle('iphone-mode', iphoneMode);
+      document.body.classList.toggle('iphone-mode', iphoneMode);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', iphoneMode ? '#f2f3f5' : '#111215');
+
+      document.documentElement.style.setProperty('--zoom-scale', (uiZoom / 100).toFixed(2));
+      document.documentElement.style.setProperty('--offset-y', uiPosY + 'px');
+
       zoomSlider.value = String(uiZoom);
-      zoomValLabel.textContent = (edgeToEdge ? 'Bords iPhone · ' : 'Boîtier · ') + uiZoom + '%';
-      btnEdgeMode.classList.toggle('active', edgeToEdge);
-      btnRatioMode.classList.toggle('active', !edgeToEdge);
+      zoomValLabel.textContent = uiZoom + '%';
+      posySlider.value = String(uiPosY);
+      posyValLabel.textContent = (uiPosY > 0 ? '+' : '') + uiPosY + ' px';
+
+      btnIphoneMode.classList.toggle('active', iphoneMode);
+      btnDesktopMode.classList.toggle('active', !iphoneMode);
+
       localStorage.setItem('ti83_ui_zoom', String(uiZoom));
-      localStorage.setItem('ti83_edge_mode', edgeToEdge ? '1' : '0');
+      localStorage.setItem('ti83_ui_posy', String(uiPosY));
+      localStorage.setItem('ti83_iphone_mode', iphoneMode ? '1' : '0');
     }
 
     zoomSlider.addEventListener('input', () => {
       uiZoom = parseInt(zoomSlider.value, 10);
-      applyZoomSettings();
+      applyDisplaySettings();
     });
 
     document.getElementById('btn-zoom-out').addEventListener('click', () => {
-      uiZoom = Math.max(85, uiZoom - 2);
-      applyZoomSettings();
+      uiZoom = Math.max(80, uiZoom - 1);
+      applyDisplaySettings();
     });
 
     document.getElementById('btn-zoom-in').addEventListener('click', () => {
-      uiZoom = Math.min(100, uiZoom + 2);
-      applyZoomSettings();
+      uiZoom = Math.min(125, uiZoom + 1);
+      applyDisplaySettings();
     });
 
-    btnEdgeMode.addEventListener('click', () => {
-      edgeToEdge = true;
+    posySlider.addEventListener('input', () => {
+      uiPosY = parseInt(posySlider.value, 10);
+      applyDisplaySettings();
+    });
+
+    document.getElementById('btn-posy-up').addEventListener('click', () => {
+      uiPosY = Math.max(-80, uiPosY - 2);
+      applyDisplaySettings();
+    });
+
+    document.getElementById('btn-posy-down').addEventListener('click', () => {
+      uiPosY = Math.min(80, uiPosY + 2);
+      applyDisplaySettings();
+    });
+
+    btnIphoneMode.addEventListener('click', () => {
+      iphoneMode = true;
+      applyDisplaySettings();
+    });
+
+    btnDesktopMode.addEventListener('click', () => {
+      iphoneMode = false;
       uiZoom = 100;
-      applyZoomSettings();
+      uiPosY = 0;
+      applyDisplaySettings();
     });
 
-    btnRatioMode.addEventListener('click', () => {
-      edgeToEdge = false;
-      uiZoom = 100;
-      applyZoomSettings();
-    });
-
-    applyZoomSettings();
+    applyDisplaySettings();
 
     // ---------- Moteur & Diagnostic ----------
     let lastError = '';

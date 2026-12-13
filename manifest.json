@@ -1,9 +1,9 @@
 {
-  "name": "TI-83 Premium CE (v2.3)",
+  "name": "TI-83 Premium CE (v2.4)",
   "short_name": "TI-83 CE",
-  "version": "2.3",
+  "version": "2.4",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0d0e10",
-  "theme_color": "#0d0e10"
+  "background_color": "#f2f3f5",
+  "theme_color": "#f2f3f5"
 }

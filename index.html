@@ -6,24 +6,47 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TI-83 CE" />
-  <meta name="theme-color" content="#f2f3f5" />
-  <title>TI-83 Premium CE (v3.0)</title>
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="icon" type="image/png" href="icon-512.png" />
+  <meta name="theme-color" content="#111215" />
+  <title>TI-83 Premium CE (v3.4)</title>
+  <link rel="apple-touch-icon" id="link-apple-icon" href="icon-white-180.png" />
+  <link rel="icon" type="image/png" id="link-favicon" href="icon-white-512.png" />
   <script>
     // Désactive tout ancien Service Worker pouvant retenir un ancien cache
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
     }
+    (function() {
+      const savedTheme = localStorage.getItem('ti83_calc_theme') || 'white';
+      const savedIcon = localStorage.getItem('ti83_icon_theme') || 'white';
+      if (savedTheme === 'black') {
+        document.documentElement.classList.add('theme-black');
+      }
+      if (savedIcon === 'black') {
+        const ai = document.getElementById('link-apple-icon');
+        const fi = document.getElementById('link-favicon');
+        if (ai) ai.setAttribute('href', 'icon-black-180.png');
+        if (fi) fi.setAttribute('href', 'icon-black-512.png');
+      }
+    })();
   </script>
   <style>
     :root {
       --bg-app: #111215;
       --bg-shell: #f2f3f5;
+      --shell-border: #222222;
       --bg-bezel: #0d0e10;
       --key-light: #ffffff;
+      --key-border: #c9cdd4;
+      --key-shadow: #b4b9c2;
+      --key-active: #e2e6ec;
+      --key-text: #111111;
       --key-op: #e3e6ea;
       --key-fn: #ebedf0;
+      --dpad-bg: #dcdfe4;
+      --dpad-border: #c9cdd4;
+      --key-nav: #c8cdd5;
+      --key-nav-border: #aeb4bd;
+      --key-nav-shadow: #9399a3;
       --key-blue: #1a73b8;
       --key-green: #68b030;
       --lbl-blue: #1464a5;
@@ -32,6 +55,26 @@
       --font-scale: 1;
       --offset-y: 0px;
       --key-gap: 5px;
+    }
+
+    html.theme-black {
+      --bg-shell: #181a1f;
+      --shell-border: #2c303a;
+      --bg-bezel: #090a0c;
+      --key-light: #2b2e36;
+      --key-border: #3d424d;
+      --key-shadow: #121317;
+      --key-active: #3a3f4a;
+      --key-text: #f3f5f8;
+      --key-op: #363a45;
+      --key-fn: #24272e;
+      --dpad-bg: #24272e;
+      --dpad-border: #383d47;
+      --key-nav: #3d424f;
+      --key-nav-border: #525866;
+      --key-nav-shadow: #15171c;
+      --lbl-blue: #58b4ff;
+      --lbl-green: #8ce048;
     }
 
     * {
@@ -54,11 +97,6 @@
       overscroll-behavior: none;
     }
 
-    /* Mode iPhone : fond prolongé en blanc (#f2f3f5) jusqu'aux bords de l'écran */
-    html.iphone-mode, body.iphone-mode {
-      background-color: var(--bg-shell);
-    }
-
     #statusBarShield {
       position: fixed;
       top: 0;
@@ -68,10 +106,6 @@
       background-color: var(--bg-app);
       z-index: 45;
       pointer-events: none;
-    }
-
-    body.iphone-mode #statusBarShield {
-      background-color: var(--bg-shell);
     }
 
     #viewport {
@@ -103,7 +137,7 @@
       display: flex;
       flex-direction: column;
       box-shadow: 0 20px 50px rgba(0,0,0,0.75);
-      border: 2px solid #222;
+      border: 2px solid var(--shell-border);
       position: relative;
       transform: translateY(var(--offset-y));
     }
@@ -233,21 +267,21 @@
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
       gap: 2px;
-      background: #dcdfe4;
+      background: var(--dpad-bg);
       border-radius: 50%;
       padding: 5px;
       box-shadow: inset 0 1px 3px rgba(0,0,0,0.18);
-      border: 1px solid #c9cdd4;
+      border: 1px solid var(--dpad-border);
     }
 
     .key {
       background: var(--key-light);
-      color: #111;
-      border: 1px solid #c9cdd4;
+      color: var(--key-text);
+      border: 1px solid var(--key-border);
       border-radius: 8px;
       padding: 3px 4px 4px;
       cursor: pointer;
-      box-shadow: 0 2px 0 #b4b9c2;
+      box-shadow: 0 2px 0 var(--key-shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -260,7 +294,7 @@
     .key:active, .key.pressed {
       transform: translateY(1px);
       box-shadow: none;
-      background: #e2e6ec;
+      background: var(--key-active);
     }
 
     .sub-labels {
@@ -283,7 +317,7 @@
       font-weight: 700;
       line-height: 1.05;
       margin: auto 0;
-      color: #111;
+      color: var(--key-text);
     }
 
     .key.fn-top { background: var(--key-fn); }
@@ -471,7 +505,7 @@
     <div id="screen-bezel">
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v3.0)</strong>
+        <strong>Aucune ROM chargée (v3.4)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
           <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
@@ -723,13 +757,23 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v3.0</div>
+      <div class="modal-version">Version v3.4</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
 
       <div class="zoom-panel">
         <div class="zoom-presets">
-          <button type="button" class="z-preset" id="btn-iphone-mode">Mode iPhone (Fond blanc)</button>
-          <button type="button" class="z-preset" id="btn-desktop-mode">Mode Boîtier (Fond sombre)</button>
+          <button type="button" class="z-preset" id="btn-theme-white">Calculatrice Blanche</button>
+          <button type="button" class="z-preset" id="btn-theme-black">Calculatrice Noire</button>
+        </div>
+
+        <div class="zoom-presets">
+          <button type="button" class="z-preset" id="btn-icon-white">Icône Blanche</button>
+          <button type="button" class="z-preset" id="btn-icon-black">Icône Noire</button>
+        </div>
+
+        <div class="zoom-presets">
+          <button type="button" class="z-preset" id="btn-iphone-mode">Mode iPhone (Plein fond)</button>
+          <button type="button" class="z-preset" id="btn-desktop-mode">Mode Boîtier (Cadre)</button>
         </div>
 
         <div class="slider-row">
@@ -781,7 +825,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.0';
+    const APP_VERSION = 'v3.4';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -797,20 +841,31 @@
     const fontValLabel = document.getElementById('font-val-label');
     const posySlider = document.getElementById('posy-slider');
     const posyValLabel = document.getElementById('posy-val-label');
+    const btnThemeWhite = document.getElementById('btn-theme-white');
+    const btnThemeBlack = document.getElementById('btn-theme-black');
+    const btnIconWhite = document.getElementById('btn-icon-white');
+    const btnIconBlack = document.getElementById('btn-icon-black');
     const btnIphoneMode = document.getElementById('btn-iphone-mode');
     const btnDesktopMode = document.getElementById('btn-desktop-mode');
 
     const isMobileDefault = window.matchMedia('(max-width: 600px)').matches;
+    let calcTheme = localStorage.getItem('ti83_calc_theme') || 'white';
+    let iconTheme = localStorage.getItem('ti83_icon_theme') || 'white';
     let uiZoom = parseInt(localStorage.getItem('ti83_ui_zoom') || '100', 10);
     let uiFontZoom = parseInt(localStorage.getItem('ti83_ui_font') || '100', 10);
     let uiPosY = parseInt(localStorage.getItem('ti83_ui_posy') || '0', 10);
     let iphoneMode = (localStorage.getItem('ti83_iphone_mode') ?? (isMobileDefault ? '1' : '0')) === '1';
 
     function applyDisplaySettings() {
+      const isBlack = (calcTheme === 'black');
+      document.documentElement.classList.toggle('theme-black', isBlack);
       document.documentElement.classList.toggle('iphone-mode', iphoneMode);
       document.body.classList.toggle('iphone-mode', iphoneMode);
-      const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) themeMeta.setAttribute('content', iphoneMode ? '#f2f3f5' : '#111215');
+
+      const appleIconLink = document.getElementById('link-apple-icon');
+      const favIconLink = document.getElementById('link-favicon');
+      if (appleIconLink) appleIconLink.setAttribute('href', iconTheme === 'black' ? 'icon-black-180.png' : 'icon-white-180.png');
+      if (favIconLink) favIconLink.setAttribute('href', iconTheme === 'black' ? 'icon-black-512.png' : 'icon-white-512.png');
 
       document.documentElement.style.setProperty('--zoom-scale', (uiZoom / 100).toFixed(2));
       document.documentElement.style.setProperty('--font-scale', (uiFontZoom / 100).toFixed(2));
@@ -823,14 +878,37 @@
       posySlider.value = String(uiPosY);
       posyValLabel.textContent = (uiPosY > 0 ? '+' : '') + uiPosY + ' px';
 
+      btnThemeWhite.classList.toggle('active', !isBlack);
+      btnThemeBlack.classList.toggle('active', isBlack);
+      btnIconWhite.classList.toggle('active', iconTheme === 'white');
+      btnIconBlack.classList.toggle('active', iconTheme === 'black');
       btnIphoneMode.classList.toggle('active', iphoneMode);
       btnDesktopMode.classList.toggle('active', !iphoneMode);
 
+      localStorage.setItem('ti83_calc_theme', calcTheme);
+      localStorage.setItem('ti83_icon_theme', iconTheme);
       localStorage.setItem('ti83_ui_zoom', String(uiZoom));
       localStorage.setItem('ti83_ui_font', String(uiFontZoom));
       localStorage.setItem('ti83_ui_posy', String(uiPosY));
       localStorage.setItem('ti83_iphone_mode', iphoneMode ? '1' : '0');
     }
+
+    btnThemeWhite.addEventListener('click', () => {
+      calcTheme = 'white';
+      applyDisplaySettings();
+    });
+    btnThemeBlack.addEventListener('click', () => {
+      calcTheme = 'black';
+      applyDisplaySettings();
+    });
+    btnIconWhite.addEventListener('click', () => {
+      iconTheme = 'white';
+      applyDisplaySettings();
+    });
+    btnIconBlack.addEventListener('click', () => {
+      iconTheme = 'black';
+      applyDisplaySettings();
+    });
 
     zoomSlider.addEventListener('input', () => {
       uiZoom = parseInt(zoomSlider.value, 10);

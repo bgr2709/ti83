@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TI-83 CE" />
-  <meta name="theme-color" id="meta-theme" content="#f2f3f5" />
-  <title>TI-83 Premium CE (v3.6)</title>
+  <meta name="theme-color" id="meta-theme" content="#e6e8ec" />
+  <title>TI-83 Premium CE (v3.7)</title>
   <link rel="apple-touch-icon" id="link-apple-icon" href="icon-white-180.png" />
   <link rel="icon" type="image/png" id="link-favicon" href="icon-white-512.png" />
   <script>
@@ -22,7 +22,7 @@
         document.documentElement.classList.add('theme-black');
       }
       const mt = document.getElementById('meta-theme');
-      if (mt) mt.setAttribute('content', savedTheme === 'black' ? '#000000' : '#f2f3f5');
+      if (mt) mt.setAttribute('content', savedTheme === 'black' ? '#000000' : '#e6e8ec');
       if (savedIcon === 'black') {
         const ai = document.getElementById('link-apple-icon');
         const fi = document.getElementById('link-favicon');
@@ -32,70 +32,112 @@
     })();
   </script>
   <style>
-    :root {
-      --bg-app: #f2f3f5;
-      --bg-shell: #f2f3f5;
-      --shell-border: #c3c8d0;
+        :root {
+      --bg-app: #e6e8ec;
+      --bg-shell: #e6e8ec;
+      --shell-border: #c0c4cc;
       --shell-shadow: 0 10px 28px rgba(0,0,0,0.22);
-      --bg-bezel: #050506;
-      --key-light: #ffffff;
-      --key-border: #c9cdd4;
-      --key-shadow: #b4b9c2;
-      --key-active: #e2e6ec;
-      --key-text: #111111;
-      --key-op: #e3e6ea;
-      --key-fn: #ebedf0;
-      --dpad-bg: #dcdfe4;
-      --dpad-border: #c9cdd4;
-      --key-nav: #c8cdd5;
-      --key-nav-border: #aeb4bd;
-      --key-nav-shadow: #9399a3;
-      --dpad-arrow: #1b1d22;
-      --dpad-sep: rgba(0,0,0,0.16);
-      --dpad-press: rgba(0,0,0,0.18);
-      --dpad-hub: #e9ebef;
-      --key-gloss-top: rgba(255,255,255,0.75);
-      --key-gloss-bot: rgba(0,0,0,0.07);
-      --key-hi: rgba(255,255,255,0.95);
-      --key-drop: 0 5px 7px rgba(0,0,0,0.17);
-      --key-blue: #1a73b8;
-      --key-green: #68b030;
-      --lbl-blue: #1464a5;
-      --lbl-green: #488c1a;
+      --bg-bezel: #0b0c0e;
+
+      /* Palette authentique TI-83 Premium CE (photo originale) */
+      --key-fn: #f7f8fa;         /* Rangée du haut f(x)..graphe : blanc cassé */
+      --key-fn-border: #b8bcc4;
+      --key-fn-shadow: #9ea3ad;
+
+      --key-sci: #c6c9cf;        /* Touches fonctions & scientifiques : gris moyen */
+      --key-sci-border: #9da1a9;
+      --key-sci-shadow: #858a93;
+
+      --key-num: #747982;        /* Pavé numérique 0-9, ., (-) : gris ardoise foncé */
+      --key-num-border: #555a62;
+      --key-num-shadow: #42464d;
+      --key-num-text: #0e1013;
+
+      --key-op: #f3f4f7;         /* Colonne droite ÷, ×, −, +, entrer : blanc cassé */
+      --key-op-border: #b6bac2;
+      --key-op-shadow: #9ca1ab;
+
+      --key-text: #111317;
+      --key-active-shift: 2px;
+
+      --key-blue: #5290d0;       /* Touche 2nde */
+      --key-blue-border: #3a73b0;
+      --key-blue-shadow: #2b598a;
+
+      --key-green: #5d9f42;      /* Touche alpha */
+      --key-green-border: #447c2e;
+      --key-green-shadow: #335f22;
+
+      --lbl-blue: #4684c4;       /* Sérigraphie 2nde sur coque */
+      --lbl-green: #529437;      /* Sérigraphie alpha sur coque */
+
+      --dpad-ring: #b4b8c1;
+      --dpad-petal: #f4f5f8;
+      --dpad-border: #969ba5;
+      --dpad-shadow: #7f848e;
+      --dpad-arrow: #16181d;
+      --dpad-press: #dcdfe6;
+
+      --key-gloss-top: rgba(255,255,255,0.55);
+      --key-gloss-bot: rgba(0,0,0,0.06);
+      --key-hi: rgba(255,255,255,0.75);
+      --key-drop: 0 2px 4px rgba(0,0,0,0.18);
+
       --zoom-scale: 1;
       --font-scale: 1;
       --offset-y: 0px;
-      --key-gap: 5px;
+      --col-gap: 7px;
+      --row-gap: 3px;
     }
 
     html.theme-black {
       --bg-app: #000000;
       --shell-shadow: 0 20px 50px rgba(0,0,0,0.85);
-      --bg-shell: #0a0b0d;
-      --shell-border: #22252d;
+      --bg-shell: #0e1014;
+      --shell-border: #252932;
       --bg-bezel: #000000;
-      --key-light: #2b2e36;
-      --key-border: #3d424d;
-      --key-shadow: #121317;
-      --key-active: #3a3f4a;
+
+      --key-fn: #3c414d;
+      --key-fn-border: #525866;
+      --key-fn-shadow: #17191f;
+
+      --key-sci: #23262e;
+      --key-sci-border: #363b47;
+      --key-sci-shadow: #111318;
+
+      --key-num: #4c5260;
+      --key-num-border: #636b7c;
+      --key-num-shadow: #1b1e24;
+      --key-num-text: #ffffff;
+
+      --key-op: #3a3f4b;
+      --key-op-border: #505666;
+      --key-op-shadow: #16181e;
+
       --key-text: #f3f5f8;
-      --key-op: #363a45;
-      --key-fn: #24272e;
-      --dpad-bg: #24272e;
-      --dpad-border: #383d47;
-      --key-nav: #3d424f;
-      --key-nav-border: #525866;
-      --key-nav-shadow: #15171c;
+
+      --key-blue: #2d74be;
+      --key-blue-border: #488fd8;
+      --key-blue-shadow: #143961;
+
+      --key-green: #458a2d;
+      --key-green-border: #62ab48;
+      --key-green-shadow: #1e4212;
+
+      --lbl-blue: #62b6ff;
+      --lbl-green: #88dc48;
+
+      --dpad-ring: #1d2027;
+      --dpad-petal: #363b47;
+      --dpad-border: #4d5464;
+      --dpad-shadow: #121419;
       --dpad-arrow: #f3f5f8;
-      --dpad-sep: rgba(255,255,255,0.14);
-      --dpad-press: rgba(255,255,255,0.20);
-      --dpad-hub: #2b2e36;
+      --dpad-press: #495060;
+
       --key-gloss-top: rgba(255,255,255,0.10);
-      --key-gloss-bot: rgba(0,0,0,0.20);
+      --key-gloss-bot: rgba(0,0,0,0.22);
       --key-hi: rgba(255,255,255,0.14);
-      --key-drop: 0 5px 7px rgba(0,0,0,0.60);
-      --lbl-blue: #58b4ff;
-      --lbl-green: #8ce048;
+      --key-drop: 0 3px 5px rgba(0,0,0,0.55);
     }
 
     * {
@@ -114,7 +156,7 @@
       padding: 0;
       overflow: hidden;
       background-color: var(--bg-app);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Roboto, sans-serif;
       overscroll-behavior: none;
     }
 
@@ -155,8 +197,8 @@
       aspect-ratio: 9 / 20.2;
       max-width: calc(98vw * var(--zoom-scale));
       background: var(--bg-shell);
-      border-radius: 20px;
-      padding: 8px 9px 10px;
+      border-radius: 22px;
+      padding: 8px 11px 11px;
       display: flex;
       flex-direction: column;
       box-shadow: var(--shell-shadow);
@@ -171,14 +213,14 @@
       border-radius: 0;
       height: calc(100% * var(--zoom-scale));
       max-width: calc(100vw * var(--zoom-scale));
-      padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      padding: 4px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     }
 
     #screen-bezel {
       background: var(--bg-bezel);
       padding: 5px;
       border-radius: 12px 12px 9px 9px;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -236,13 +278,13 @@
       border-color: #495057;
     }
 
-    /* Clavier haute lisibilité */
+    /* Clavier fidèle à la TI-83 Premium CE : sérigraphie sur la coque au-dessus de chaque touche + espace bien visible entre les touches */
     #keypad-area {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: stretch;
-      gap: var(--key-gap);
+      gap: var(--row-gap);
       min-height: 0;
     }
 
@@ -250,19 +292,20 @@
       flex: 1;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: var(--key-gap);
+      column-gap: var(--col-gap);
       min-height: 0;
     }
 
     .row-5.fn-row {
-      flex: 0.86;
+      flex: 0.84;
+      margin-bottom: 1px;
     }
 
     .top-cluster {
-      flex: 2.4;
+      flex: 2.15;
       display: grid;
-      grid-template-columns: 3.1fr 2fr;
-      gap: var(--key-gap);
+      grid-template-columns: 3.05fr 2fr;
+      column-gap: var(--col-gap);
       align-items: stretch;
       min-height: 0;
     }
@@ -271,71 +314,259 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(2, 1fr);
-      gap: var(--key-gap);
+      column-gap: var(--col-gap);
+      row-gap: var(--row-gap);
       min-height: 0;
     }
 
-    .dpad-wrap {
+    /* Cellule = sérigraphie sur coque (en haut) + touche physique espacée (en bas) */
+    .key-cell {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: stretch;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+    }
+
+    .sub-labels {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: calc(clamp(7.5px, 1.18vh, 10.5px) * var(--font-scale));
+      line-height: 1.05;
+      font-weight: 700;
+      padding: 0 1px 2px 1px;
+      white-space: nowrap;
+      overflow: visible;
+      flex-shrink: 0;
+      letter-spacing: -0.2px;
+    }
+    .lbl-2nd { color: var(--lbl-blue); }
+    .lbl-alpha { color: var(--lbl-green); }
+
+    /* Touche physique compacte (laisser de l'air tout autour comme sur la photo) */
+    .key {
+      flex: 1;
+      max-height: 70%;
+      width: 100%;
+      background-color: var(--key-sci);
+      background-image: linear-gradient(180deg, var(--key-gloss-top), var(--key-gloss-bot));
+      color: var(--key-text);
+      border: 1px solid var(--key-sci-border);
+      border-bottom-color: var(--key-sci-shadow);
+      border-radius: 7px 7px 9px 9px;
+      padding: 0 2px;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 var(--key-hi),
+        0 2.5px 0 var(--key-sci-shadow),
+        var(--key-drop);
+      transition: transform 0.04s, box-shadow 0.04s;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 0;
-      padding: 0;
-      container-type: size;
+      position: relative;
     }
 
-    /* Pavé rond : 4 secteurs tactiles (haut/bas/gauche/droite) qui couvrent
-       toute la surface du disque, sans zone morte. */
+    .key:active, .key.pressed {
+      transform: translateY(var(--key-active-shift));
+      box-shadow:
+        inset 0 2px 3px rgba(0,0,0,0.25),
+        0 0 0 var(--key-sci-shadow);
+      filter: brightness(0.93);
+    }
+
+    .main-lbl {
+      font-size: calc(clamp(11px, 1.65vh, 15px) * var(--font-scale));
+      font-weight: 700;
+      line-height: 1;
+      color: inherit;
+      white-space: nowrap;
+    }
+
+    /* Rangée 1 : touches fines blanc cassé (f(x), fenêtre, zoom, trace, graphe) */
+    .key.fn-top {
+      max-height: 64%;
+      background-color: var(--key-fn);
+      border-color: var(--key-fn-border);
+      border-bottom-color: var(--key-fn-shadow);
+      border-radius: 6px 6px 8px 8px;
+      box-shadow:
+        inset 0 1px 0 var(--key-hi),
+        0 2px 0 var(--key-fn-shadow),
+        var(--key-drop);
+    }
+    .key.fn-top .main-lbl {
+      font-size: calc(clamp(10px, 1.48vh, 13.5px) * var(--font-scale));
+      font-weight: 600;
+    }
+
+    /* Touche 2nde (Bleu TI) */
+    .key.blue {
+      background-color: var(--key-blue);
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(0,0,0,0.10));
+      color: #ffffff;
+      border-color: var(--key-blue-border);
+      border-bottom-color: var(--key-blue-shadow);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.45),
+        0 2.5px 0 var(--key-blue-shadow),
+        var(--key-drop);
+    }
+    .key.blue .main-lbl {
+      font-size: calc(clamp(11.5px, 1.72vh, 15.5px) * var(--font-scale));
+    }
+
+    /* Touche alpha (Vert TI) */
+    .key.green {
+      background-color: var(--key-green);
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(0,0,0,0.10));
+      color: #ffffff;
+      border-color: var(--key-green-border);
+      border-bottom-color: var(--key-green-shadow);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.45),
+        0 2.5px 0 var(--key-green-shadow),
+        var(--key-drop);
+    }
+    .key.green .main-lbl {
+      font-size: calc(clamp(11.5px, 1.72vh, 15.5px) * var(--font-scale));
+    }
+
+    /* Pavé numérique 0-9, ., (-) : gris ardoise foncé avec grands chiffres */
+    .key.num {
+      background-color: var(--key-num);
+      color: var(--key-num-text);
+      border-color: var(--key-num-border);
+      border-bottom-color: var(--key-num-shadow);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.28),
+        0 2.5px 0 var(--key-num-shadow),
+        var(--key-drop);
+    }
+    .key.num .main-lbl {
+      font-size: calc(clamp(15px, 2.35vh, 21px) * var(--font-scale));
+      font-weight: 700;
+    }
+
+    /* Colonne droite : opérations (÷, ×, −, +) et entrer en blanc cassé */
+    .key.op, .key.enter {
+      background-color: var(--key-op);
+      color: var(--key-text);
+      border-color: var(--key-op-border);
+      border-bottom-color: var(--key-op-shadow);
+      box-shadow:
+        inset 0 1px 0 var(--key-hi),
+        0 2.5px 0 var(--key-op-shadow),
+        var(--key-drop);
+    }
+    .key.op .main-lbl {
+      font-size: calc(clamp(15px, 2.3vh, 21px) * var(--font-scale));
+      font-weight: 700;
+    }
+    .key.enter .main-lbl {
+      font-size: calc(clamp(11px, 1.65vh, 15px) * var(--font-scale));
+      font-weight: 700;
+    }
+
+    /* Petit ergot de protection à gauche de la touche ON (détail signature TI-83 Premium CE) */
+    .on-guard::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      bottom: 3%;
+      width: 3px;
+      height: 64%;
+      border-radius: 3px;
+      background: var(--shell-border);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    /* Pavé directionnel circulaire fidèle à la photo : 4 pétales séparés sur couronne grise */
+    .dpad-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 0;
+      padding: 2px;
+      container-type: size;
+      position: relative;
+    }
+
+    .dpad-top-icons {
+      position: absolute;
+      top: 1px;
+      left: 6px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: calc(clamp(8px, 1.15vh, 10px) * var(--font-scale));
+      font-weight: 700;
+      pointer-events: none;
+    }
+
     .dpad {
       --dp: 100px;
       position: relative;
       width: var(--dp);
       height: var(--dp);
       border-radius: 50%;
-      background:
-        linear-gradient(45deg,  transparent calc(50% - 0.5px), var(--dpad-sep) calc(50% - 0.5px), var(--dpad-sep) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-        linear-gradient(-45deg, transparent calc(50% - 0.5px), var(--dpad-sep) calc(50% - 0.5px), var(--dpad-sep) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-        var(--key-nav);
-      border: 1px solid var(--key-nav-border);
-      box-shadow: inset 0 1px 2px rgba(255,255,255,0.45), 0 3px 0 var(--key-nav-shadow), var(--key-drop);
+      background: var(--dpad-ring);
+      border: 1px solid var(--dpad-border);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.22);
     }
     @supports (width: 1cqw) {
-      .dpad { --dp: min(100cqw, 100cqh); }
+      .dpad { --dp: min(92cqw, 92cqh); }
     }
-    /* Moyeu central purement décoratif (ne bloque pas le toucher) */
+
+    /* Moyeu central */
     .dpad::after {
       content: "";
       position: absolute;
       left: 50%; top: 50%;
-      width: 30%; height: 30%;
+      width: 31%; height: 31%;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: var(--dpad-hub);
-      border: 1px solid var(--key-nav-border);
+      background: var(--bg-shell);
+      border: 1px solid var(--dpad-border);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.18);
       pointer-events: none;
+      z-index: 3;
     }
 
+    /* 4 pétales distincts avec espace entre eux */
     .dpad-btn {
       position: absolute;
-      inset: 0;
+      inset: 3px;
       margin: 0;
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: transparent;
+      background-color: var(--dpad-petal);
+      background-image: linear-gradient(180deg, var(--key-gloss-top), var(--key-gloss-bot));
       cursor: pointer;
       touch-action: none;
       -webkit-appearance: none;
       appearance: none;
       -webkit-touch-callout: none;
+      z-index: 2;
+      transition: transform 0.04s, background-color 0.04s;
     }
-    .dpad-btn.up    { clip-path: polygon(0 0, 100% 0, 50% 50%); }
-    .dpad-btn.down  { clip-path: polygon(0 100%, 100% 100%, 50% 50%); }
-    .dpad-btn.left  { clip-path: polygon(0 0, 0 100%, 50% 50%); }
-    .dpad-btn.right { clip-path: polygon(100% 0, 100% 100%, 50% 50%); }
-    .dpad-btn:active, .dpad-btn.pressed { background: var(--dpad-press); }
+    .dpad-btn.up    { clip-path: polygon(8% 0%, 92% 0%, 54% 44%, 46% 44%); }
+    .dpad-btn.down  { clip-path: polygon(8% 100%, 92% 100%, 54% 56%, 46% 56%); }
+    .dpad-btn.left  { clip-path: polygon(0% 8%, 0% 92%, 44% 54%, 44% 46%); }
+    .dpad-btn.right { clip-path: polygon(100% 8%, 100% 92%, 56% 54%, 56% 46%); }
+    .dpad-btn:active, .dpad-btn.pressed {
+      background-color: var(--dpad-press);
+      background-image: none;
+    }
 
-    /* Flèches : triangles CSS identiques dans les 4 directions */
     .dpad-btn i {
       position: absolute;
       width: 0; height: 0;
@@ -346,118 +577,27 @@
     .dpad-btn.up i {
       left: 50%; top: 11%;
       transform: translateX(-50%);
-      border-width: 0 calc(var(--dp) * 0.085) calc(var(--dp) * 0.13) calc(var(--dp) * 0.085);
+      border-width: 0 calc(var(--dp) * 0.075) calc(var(--dp) * 0.115) calc(var(--dp) * 0.075);
       border-bottom-color: var(--dpad-arrow);
     }
     .dpad-btn.down i {
       left: 50%; bottom: 11%;
       transform: translateX(-50%);
-      border-width: calc(var(--dp) * 0.13) calc(var(--dp) * 0.085) 0 calc(var(--dp) * 0.085);
+      border-width: calc(var(--dp) * 0.115) calc(var(--dp) * 0.075) 0 calc(var(--dp) * 0.075);
       border-top-color: var(--dpad-arrow);
     }
     .dpad-btn.left i {
       top: 50%; left: 11%;
       transform: translateY(-50%);
-      border-width: calc(var(--dp) * 0.085) calc(var(--dp) * 0.13) calc(var(--dp) * 0.085) 0;
+      border-width: calc(var(--dp) * 0.075) calc(var(--dp) * 0.115) calc(var(--dp) * 0.075) 0;
       border-right-color: var(--dpad-arrow);
     }
     .dpad-btn.right i {
       top: 50%; right: 11%;
       transform: translateY(-50%);
-      border-width: calc(var(--dp) * 0.085) 0 calc(var(--dp) * 0.085) calc(var(--dp) * 0.13);
+      border-width: calc(var(--dp) * 0.075) 0 calc(var(--dp) * 0.075) calc(var(--dp) * 0.115);
       border-left-color: var(--dpad-arrow);
     }
-
-    .key {
-      background-color: var(--key-light);
-      background-image: linear-gradient(180deg, var(--key-gloss-top), var(--key-gloss-bot));
-      color: var(--key-text);
-      border: 1px solid var(--key-border);
-      border-bottom-color: var(--key-shadow);
-      border-radius: 9px;
-      padding: 3px 4px 4px;
-      cursor: pointer;
-      box-shadow:
-        inset 0 1px 0 var(--key-hi),
-        inset 0 -2px 0 rgba(0,0,0,0.06),
-        0 3px 0 var(--key-shadow),
-        var(--key-drop);
-      transition: transform 0.04s, box-shadow 0.04s;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-    }
-
-    .key:active, .key.pressed {
-      transform: translateY(3px);
-      box-shadow:
-        inset 0 2px 3px rgba(0,0,0,0.20),
-        0 0 0 var(--key-shadow);
-      background-color: var(--key-active);
-      background-image: none;
-    }
-
-    .key.blue, .key.green {
-      background-image: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(0,0,0,0.12));
-    }
-    .key.blue:active, .key.blue.pressed, .key.green:active, .key.green.pressed {
-      box-shadow: inset 0 2px 3px rgba(0,0,0,0.30);
-      filter: brightness(0.92);
-    }
-
-    .sub-labels {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: calc(clamp(7.5px, 1.15vh, 10.5px) * var(--font-scale));
-      line-height: 1;
-      font-weight: 700;
-      padding: 0 1px;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .lbl-2nd { color: var(--lbl-blue); }
-    .lbl-alpha { color: var(--lbl-green); }
-
-    .main-lbl {
-      font-size: calc(clamp(12px, 1.85vh, 17px) * var(--font-scale));
-      font-weight: 700;
-      line-height: 1.05;
-      margin: auto 0;
-      color: var(--key-text);
-    }
-
-    .key.fn-top { background-color: var(--key-fn); }
-    .key.fn-top .main-lbl { font-size: calc(clamp(10.5px, 1.55vh, 14px) * var(--font-scale)); font-weight: 700; }
-
-    .key.blue {
-      background-color: var(--key-blue);
-      color: #fff;
-      border-color: #13578c;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 0 #0e426b, var(--key-drop);
-      justify-content: center;
-    }
-    .key.blue .main-lbl { color: #fff; font-size: calc(clamp(13px, 1.95vh, 18px) * var(--font-scale)); }
-
-    .key.green {
-      background-color: var(--key-green);
-      color: #fff;
-      border-color: #4f8a22;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 0 #3b6918, var(--key-drop);
-    }
-    .key.green .main-lbl { color: #fff; font-size: calc(clamp(13px, 1.95vh, 18px) * var(--font-scale)); }
-    .key.green .lbl-2nd { color: #eaffd9; }
-
-    .key.num .main-lbl { font-size: calc(clamp(15px, 2.3vh, 22px) * var(--font-scale)); font-weight: 700; }
-    .key.op { background-color: var(--key-op); }
-    .key.op .main-lbl { font-size: calc(clamp(15px, 2.3vh, 22px) * var(--font-scale)); font-weight: 700; }
-    .key.enter { background-color: var(--key-op); }
-    .key.enter .main-lbl { font-size: calc(clamp(11.5px, 1.75vh, 16px) * var(--font-scale)); font-weight: 700; }
 
     /* Modale */
     #modal-overlay {
@@ -592,7 +732,7 @@
     <div id="screen-bezel">
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v3.6)</strong>
+        <strong>Aucune ROM chargée (v3.7)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
           <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
@@ -602,60 +742,62 @@
     </div>
 
     <div id="keypad-area">
-      <!-- Rangée 1 -->
+      <!-- Rangée 1 : f(x), fenêtre, zoom, trace, graphe -->
       <div class="row-5 fn-row">
-        <button class="key fn-top" data-r="1" data-c="4">
-          <div class="sub-labels"><span class="lbl-2nd">graphstats</span><span class="lbl-alpha">f1</span></div>
-          <span class="main-lbl">f(x)</span>
-        </button>
-        <button class="key fn-top" data-r="1" data-c="3">
+        <div class="key-cell">
+          <div class="sub-labels"><span class="lbl-2nd">graph stats</span><span class="lbl-alpha">f1</span></div>
+          <button class="key fn-top" data-r="1" data-c="4"><span class="main-lbl">f(x)</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">déf table</span><span class="lbl-alpha">f2</span></div>
-          <span class="main-lbl">fenêtre</span>
-        </button>
-        <button class="key fn-top" data-r="1" data-c="2">
+          <button class="key fn-top" data-r="1" data-c="3"><span class="main-lbl">fenêtre</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">format</span><span class="lbl-alpha">f3</span></div>
-          <span class="main-lbl">zoom</span>
-        </button>
-        <button class="key fn-top" data-r="1" data-c="1">
+          <button class="key fn-top" data-r="1" data-c="2"><span class="main-lbl">zoom</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">calculs</span><span class="lbl-alpha">f4</span></div>
-          <span class="main-lbl">trace</span>
-        </button>
-        <button class="key fn-top" data-r="1" data-c="0">
+          <button class="key fn-top" data-r="1" data-c="1"><span class="main-lbl">trace</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">table</span><span class="lbl-alpha">f5</span></div>
-          <span class="main-lbl">graphe</span>
-        </button>
+          <button class="key fn-top" data-r="1" data-c="0"><span class="main-lbl">graphe</span></button>
+        </div>
       </div>
 
-      <!-- Bloc 2 -->
+      <!-- Bloc 2 : 2nde / mode / suppr / alpha / X,T,θ,n / stats + Pavé directionnel -->
       <div class="top-cluster">
         <div class="left-fn">
-          <button class="key blue" data-r="1" data-c="5">
-            <span class="main-lbl">2nde</span>
-          </button>
-          <button class="key" data-r="1" data-c="6">
+          <div class="key-cell">
+            <div class="sub-labels"><span>&nbsp;</span><span></span></div>
+            <button class="key blue" data-r="1" data-c="5"><span class="main-lbl">2nde</span></button>
+          </div>
+          <div class="key-cell">
             <div class="sub-labels"><span class="lbl-2nd">quitter</span><span></span></div>
-            <span class="main-lbl">mode</span>
-          </button>
-          <button class="key" data-r="1" data-c="7">
+            <button class="key" data-r="1" data-c="6"><span class="main-lbl">mode</span></button>
+          </div>
+          <div class="key-cell">
             <div class="sub-labels"><span class="lbl-2nd">insérer</span><span></span></div>
-            <span class="main-lbl">suppr</span>
-          </button>
+            <button class="key" data-r="1" data-c="7"><span class="main-lbl">suppr</span></button>
+          </div>
 
-          <button class="key green" data-r="2" data-c="7">
+          <div class="key-cell">
             <div class="sub-labels"><span class="lbl-2nd">verr A</span><span></span></div>
-            <span class="main-lbl">alpha</span>
-          </button>
-          <button class="key" data-r="3" data-c="7">
+            <button class="key green" data-r="2" data-c="7"><span class="main-lbl">alpha</span></button>
+          </div>
+          <div class="key-cell">
             <div class="sub-labels"><span class="lbl-2nd">échanger</span><span></span></div>
-            <span class="main-lbl">X,T,θ,n</span>
-          </button>
-          <button class="key" data-r="4" data-c="7">
+            <button class="key" data-r="3" data-c="7"><span class="main-lbl">X,T,θ,n</span></button>
+          </div>
+          <div class="key-cell">
             <div class="sub-labels"><span class="lbl-2nd">listes</span><span></span></div>
-            <span class="main-lbl">stats</span>
-          </button>
+            <button class="key" data-r="4" data-c="7"><span class="main-lbl">stats</span></button>
+          </div>
         </div>
 
         <div class="dpad-wrap">
+          <div class="dpad-top-icons"><span class="lbl-2nd">☀</span><span class="lbl-alpha">▲</span></div>
           <div class="dpad">
             <button class="dpad-btn up"    data-r="7" data-c="3" aria-label="Haut"><i></i></button>
             <button class="dpad-btn left"  data-r="7" data-c="1" aria-label="Gauche"><i></i></button>
@@ -665,172 +807,172 @@
         </div>
       </div>
 
-      <!-- Rangée 3 -->
+      <!-- Rangée 3 : math, matrice, prgm, var, annul -->
       <div class="row-5">
-        <button class="key" data-r="2" data-c="6">
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">tests</span><span class="lbl-alpha">A</span></div>
-          <span class="main-lbl">math</span>
-        </button>
-        <button class="key" data-r="3" data-c="6">
+          <button class="key" data-r="2" data-c="6"><span class="main-lbl">math</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">x⁻¹</span><span class="lbl-alpha">B</span></div>
-          <span class="main-lbl">matrice</span>
-        </button>
-        <button class="key" data-r="4" data-c="6">
+          <button class="key" data-r="3" data-c="6"><span class="main-lbl">matrice</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">dessin</span><span class="lbl-alpha">C</span></div>
-          <span class="main-lbl">prgm</span>
-        </button>
-        <button class="key" data-r="5" data-c="6">
-          <div class="sub-labels"><span class="lbl-2nd">distrib</span><span></span></div>
-          <span class="main-lbl">var</span>
-        </button>
-        <button class="key" data-r="6" data-c="6">
-          <div class="sub-labels"><span></span><span></span></div>
-          <span class="main-lbl">annul</span>
-        </button>
+          <button class="key" data-r="4" data-c="6"><span class="main-lbl">prgm</span></button>
+        </div>
+        <div class="key-cell">
+          <div class="sub-labels"><span class="lbl-2nd">distrib</span><span class="lbl-alpha">☀▼</span></div>
+          <button class="key" data-r="5" data-c="6"><span class="main-lbl">var</span></button>
+        </div>
+        <div class="key-cell">
+          <div class="sub-labels"><span>&nbsp;</span><span></span></div>
+          <button class="key" data-r="6" data-c="6"><span class="main-lbl">annul</span></button>
+        </div>
       </div>
 
-      <!-- Rangée 4 -->
+      <!-- Rangée 4 : ◄►, trig, résol, ▯/▯, ^ -->
       <div class="row-5">
-        <button class="key" data-r="2" data-c="5">
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">angle</span><span class="lbl-alpha">D</span></div>
-          <span class="main-lbl">◄►</span>
-        </button>
-        <button class="key" data-r="3" data-c="5">
+          <button class="key" data-r="2" data-c="5"><span class="main-lbl">◄►</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">π</span><span class="lbl-alpha">E</span></div>
-          <span class="main-lbl">trig</span>
-        </button>
-        <button class="key" data-r="4" data-c="5">
+          <button class="key" data-r="3" data-c="5"><span class="main-lbl">trig</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">apps</span><span class="lbl-alpha">F</span></div>
-          <span class="main-lbl">résol</span>
-        </button>
-        <button class="key" data-r="5" data-c="5">
+          <button class="key" data-r="4" data-c="5"><span class="main-lbl">résol</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">∫□d□</span><span class="lbl-alpha">G</span></div>
-          <span class="main-lbl">▯/▯</span>
-        </button>
-        <button class="key" data-r="6" data-c="5">
-          <div class="sub-labels"><span></span><span class="lbl-alpha">H</span></div>
-          <span class="main-lbl">^</span>
-        </button>
+          <button class="key" data-r="5" data-c="5"><span class="main-lbl">▯/▯</span></button>
+        </div>
+        <div class="key-cell">
+          <div class="sub-labels"><span>&nbsp;</span><span class="lbl-alpha">H</span></div>
+          <button class="key" data-r="6" data-c="5"><span class="main-lbl">^</span></button>
+        </div>
       </div>
 
-      <!-- Rangée 5 -->
+      <!-- Rangée 5 : x², ,, (, ), ÷ -->
       <div class="row-5">
-        <button class="key" data-r="2" data-c="4">
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">√</span><span class="lbl-alpha">I</span></div>
-          <span class="main-lbl">x²</span>
-        </button>
-        <button class="key" data-r="3" data-c="4">
+          <button class="key" data-r="2" data-c="4"><span class="main-lbl">x²</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">EE</span><span class="lbl-alpha">J</span></div>
-          <span class="main-lbl">,</span>
-        </button>
-        <button class="key" data-r="4" data-c="4">
+          <button class="key" data-r="3" data-c="4"><span class="main-lbl">,</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">{</span><span class="lbl-alpha">K</span></div>
-          <span class="main-lbl">(</span>
-        </button>
-        <button class="key" data-r="5" data-c="4">
+          <button class="key" data-r="4" data-c="4"><span class="main-lbl">(</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">}</span><span class="lbl-alpha">L</span></div>
-          <span class="main-lbl">)</span>
-        </button>
-        <button class="key op" data-r="6" data-c="4">
+          <button class="key" data-r="5" data-c="4"><span class="main-lbl">)</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">e</span><span class="lbl-alpha">M</span></div>
-          <span class="main-lbl">÷</span>
-        </button>
+          <button class="key op" data-r="6" data-c="4"><span class="main-lbl">÷</span></button>
+        </div>
       </div>
 
-      <!-- Rangée 6 -->
+      <!-- Rangée 6 : log, 7, 8, 9, × -->
       <div class="row-5">
-        <button class="key" data-r="2" data-c="3">
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">10ˣ</span><span class="lbl-alpha">N</span></div>
-          <span class="main-lbl">log</span>
-        </button>
-        <button class="key num" data-r="3" data-c="3">
+          <button class="key" data-r="2" data-c="3"><span class="main-lbl">log</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">uₙ</span><span class="lbl-alpha">O</span></div>
-          <span class="main-lbl">7</span>
-        </button>
-        <button class="key num" data-r="4" data-c="3">
+          <button class="key num" data-r="3" data-c="3"><span class="main-lbl">7</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">vₙ</span><span class="lbl-alpha">P</span></div>
-          <span class="main-lbl">8</span>
-        </button>
-        <button class="key num" data-r="5" data-c="3">
+          <button class="key num" data-r="4" data-c="3"><span class="main-lbl">8</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">wₙ</span><span class="lbl-alpha">Q</span></div>
-          <span class="main-lbl">9</span>
-        </button>
-        <button class="key op" data-r="6" data-c="3">
+          <button class="key num" data-r="5" data-c="3"><span class="main-lbl">9</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">[</span><span class="lbl-alpha">R</span></div>
-          <span class="main-lbl">×</span>
-        </button>
+          <button class="key op" data-r="6" data-c="3"><span class="main-lbl">×</span></button>
+        </div>
       </div>
 
-      <!-- Rangée 7 -->
+      <!-- Rangée 7 : ln, 4, 5, 6, − -->
       <div class="row-5">
-        <button class="key" data-r="2" data-c="2">
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">eˣ</span><span class="lbl-alpha">S</span></div>
-          <span class="main-lbl">ln</span>
-        </button>
-        <button class="key num" data-r="3" data-c="2">
+          <button class="key" data-r="2" data-c="2"><span class="main-lbl">ln</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">L4</span><span class="lbl-alpha">T</span></div>
-          <span class="main-lbl">4</span>
-        </button>
-        <button class="key num" data-r="4" data-c="2">
+          <button class="key num" data-r="3" data-c="2"><span class="main-lbl">4</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">L5</span><span class="lbl-alpha">U</span></div>
-          <span class="main-lbl">5</span>
-        </button>
-        <button class="key num" data-r="5" data-c="2">
+          <button class="key num" data-r="4" data-c="2"><span class="main-lbl">5</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">L6</span><span class="lbl-alpha">V</span></div>
-          <span class="main-lbl">6</span>
-        </button>
-        <button class="key op" data-r="6" data-c="2">
+          <button class="key num" data-r="5" data-c="2"><span class="main-lbl">6</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">]</span><span class="lbl-alpha">W</span></div>
-          <span class="main-lbl">−</span>
-        </button>
+          <button class="key op" data-r="6" data-c="2"><span class="main-lbl">−</span></button>
+        </div>
       </div>
 
-      <!-- Rangée 8 -->
+      <!-- Rangée 8 : sto→, 1, 2, 3, + -->
       <div class="row-5">
-        <button class="key" data-r="2" data-c="1">
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">rappel</span><span class="lbl-alpha">X</span></div>
-          <span class="main-lbl">sto→</span>
-        </button>
-        <button class="key num" data-r="3" data-c="1">
+          <button class="key" data-r="2" data-c="1"><span class="main-lbl">sto→</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">L1</span><span class="lbl-alpha">Y</span></div>
-          <span class="main-lbl">1</span>
-        </button>
-        <button class="key num" data-r="4" data-c="1">
+          <button class="key num" data-r="3" data-c="1"><span class="main-lbl">1</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">L2</span><span class="lbl-alpha">Z</span></div>
-          <span class="main-lbl">2</span>
-        </button>
-        <button class="key num" data-r="5" data-c="1">
+          <button class="key num" data-r="4" data-c="1"><span class="main-lbl">2</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">L3</span><span class="lbl-alpha">θ</span></div>
-          <span class="main-lbl">3</span>
-        </button>
-        <button class="key op" data-r="6" data-c="1">
+          <button class="key num" data-r="5" data-c="1"><span class="main-lbl">3</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">mém</span><span class="lbl-alpha">"</span></div>
-          <span class="main-lbl">+</span>
-        </button>
+          <button class="key op" data-r="6" data-c="1"><span class="main-lbl">+</span></button>
+        </div>
       </div>
 
-      <!-- Rangée 9 -->
+      <!-- Rangée 9 : on, 0, ., (-), entrer -->
       <div class="row-5">
-        <button class="key" data-r="2" data-c="0">
+        <div class="key-cell on-guard">
           <div class="sub-labels"><span class="lbl-2nd">off</span><span></span></div>
-          <span class="main-lbl">on</span>
-        </button>
-        <button class="key num" data-r="3" data-c="0">
-          <div class="sub-labels"><span class="lbl-2nd">catalogue</span><span class="lbl-alpha">␣</span></div>
-          <span class="main-lbl">0</span>
-        </button>
-        <button class="key num" data-r="4" data-c="0">
+          <button class="key" data-r="2" data-c="0"><span class="main-lbl">on</span></button>
+        </div>
+        <div class="key-cell">
+          <div class="sub-labels"><span class="lbl-2nd">catalog</span><span class="lbl-alpha">␣</span></div>
+          <button class="key num" data-r="3" data-c="0"><span class="main-lbl">0</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">i</span><span class="lbl-alpha">:</span></div>
-          <span class="main-lbl">.</span>
-        </button>
-        <button class="key num" data-r="5" data-c="0">
+          <button class="key num" data-r="4" data-c="0"><span class="main-lbl">.</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">rép</span><span class="lbl-alpha">?</span></div>
-          <span class="main-lbl">(-)</span>
-        </button>
-        <button class="key enter" data-r="6" data-c="0">
+          <button class="key num" data-r="5" data-c="0"><span class="main-lbl">(-)</span></button>
+        </div>
+        <div class="key-cell">
           <div class="sub-labels"><span class="lbl-2nd">précéd</span><span class="lbl-alpha">résol</span></div>
-          <span class="main-lbl">entrer</span>
-        </button>
+          <button class="key enter" data-r="6" data-c="0"><span class="main-lbl">entrer</span></button>
+        </div>
       </div>
     </div>
   </div>
@@ -840,7 +982,7 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v3.6</div>
+      <div class="modal-version">Version v3.7</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
 
       <div class="zoom-panel">
@@ -904,7 +1046,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.6';
+    const APP_VERSION = 'v3.7';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -942,7 +1084,7 @@
       document.body.classList.toggle('iphone-mode', iphoneMode);
 
       // Barre d'état iOS / Dynamic Island : claire en thème blanc, noire en thème noir
-      const barColor = isBlack ? '#000000' : '#f2f3f5';
+      const barColor = isBlack ? '#000000' : '#e6e8ec';
       let mt = document.getElementById('meta-theme');
       if (mt) {
         // On remplace l'élément (plus fiable qu'un simple setAttribute sur iOS)

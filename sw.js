@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ti83-ce-cache-v2.1';
+const CACHE_NAME = 'ti83-ce-cache-v2.2';
 const ASSETS = ['./', './index.html', './manifest.json', './CEmu.js', './CEmu.wasm'];
 
 self.addEventListener('install', (e) => {
@@ -15,7 +15,6 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-// Réseau d'abord : un ancien CEmu.wasm en cache ne doit jamais masquer un nouveau build.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(

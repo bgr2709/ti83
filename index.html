@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="theme-color" content="#f2f3f5">
-  <title>TI-83 Premium CE (v2.5)</title>
+  <title>TI-83 Premium CE (v2.6)</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -51,13 +51,14 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      position: relative;
     }
 
-    /* Boîtier conservant toujours son rapport hauteur/largeur */
+    /* Boîtier conservant toujours son rapport hauteur/largeur (aspect-ratio: 9 / 20.2) */
     #calc-shell {
-      height: 99%;
+      height: calc(99% * var(--zoom-scale));
       aspect-ratio: 9 / 20.2;
-      max-width: 98vw;
+      max-width: calc(98vw * var(--zoom-scale));
       background: var(--bg-shell);
       border-radius: 20px;
       padding: 8px 9px 10px;
@@ -66,16 +67,15 @@
       box-shadow: 0 20px 50px rgba(0,0,0,0.75);
       border: 2px solid #222;
       position: relative;
-      zoom: var(--zoom-scale);
-      top: var(--offset-y);
+      transform: translateY(var(--offset-y));
     }
 
     body.iphone-mode #calc-shell {
       border: none;
       box-shadow: none;
       border-radius: 0;
-      max-width: 100vw;
-      height: 100%;
+      height: calc(100% * var(--zoom-scale));
+      max-width: calc(100vw * var(--zoom-scale));
       padding: 4px 6px 6px;
     }
 
@@ -431,7 +431,7 @@
     <div id="screen-bezel">
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v2.5)</strong>
+        <strong>Aucune ROM chargée (v2.6)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
           <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
@@ -682,7 +682,7 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v2.5</div>
+      <div class="modal-version">Version v2.6</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
 
       <div class="zoom-panel">
@@ -698,7 +698,7 @@
           </div>
           <div class="zoom-controls">
             <button type="button" class="z-step" id="btn-zoom-out">−</button>
-            <input type="range" id="zoom-slider" min="80" max="125" step="1" value="100">
+            <input type="range" id="zoom-slider" min="70" max="115" step="1" value="100">
             <button type="button" class="z-step" id="btn-zoom-in">+</button>
           </div>
         </div>
@@ -710,7 +710,7 @@
           </div>
           <div class="zoom-controls">
             <button type="button" class="z-step" id="btn-posy-up">▲</button>
-            <input type="range" id="posy-slider" min="-80" max="80" step="1" value="0">
+            <input type="range" id="posy-slider" min="-100" max="100" step="1" value="0">
             <button type="button" class="z-step" id="btn-posy-down">▼</button>
           </div>
         </div>
@@ -728,7 +728,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.5';
+    const APP_VERSION = 'v2.6';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -778,12 +778,12 @@
     });
 
     document.getElementById('btn-zoom-out').addEventListener('click', () => {
-      uiZoom = Math.max(80, uiZoom - 1);
+      uiZoom = Math.max(70, uiZoom - 1);
       applyDisplaySettings();
     });
 
     document.getElementById('btn-zoom-in').addEventListener('click', () => {
-      uiZoom = Math.min(125, uiZoom + 1);
+      uiZoom = Math.min(115, uiZoom + 1);
       applyDisplaySettings();
     });
 
@@ -793,12 +793,12 @@
     });
 
     document.getElementById('btn-posy-up').addEventListener('click', () => {
-      uiPosY = Math.max(-80, uiPosY - 2);
+      uiPosY = Math.max(-100, uiPosY - 2);
       applyDisplaySettings();
     });
 
     document.getElementById('btn-posy-down').addEventListener('click', () => {
-      uiPosY = Math.min(80, uiPosY + 2);
+      uiPosY = Math.min(100, uiPosY + 2);
       applyDisplaySettings();
     });
 

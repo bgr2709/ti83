@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TI-83 CE" />
   <meta name="theme-color" id="meta-theme" content="#000000" />
-  <title>TI-83 Premium CE (v3.9)</title>
+  <title>TI-83 Premium CE (v4.0)</title>
   <link rel="apple-touch-icon" id="link-apple-icon" href="icon-white-180.png" />
   <link rel="icon" type="image/png" id="link-favicon" href="icon-white-512.png" />
   <script>
@@ -228,6 +228,7 @@
       margin-bottom: 6px;
       border-radius: 14px;
       position: relative;
+      z-index: 1;
       transition: background-color 0.15s;
     }
 
@@ -239,12 +240,24 @@
       border-bottom: 1.5px solid #2b2e36;
     }
 
-    /* En mode iPhone, le capot noir s'étend latéralement sur 100% de la largeur de l'écran jusqu'aux bords gauche et droit */
-    body.iphone-mode html.black-top #top-hood,
     html.iphone-mode.black-top #top-hood {
-      margin: -4px -50vw 6px -50vw;
-      padding: 4px calc(50vw + 10px) 7px calc(50vw + 10px);
+      margin: -4px -10px 6px -10px;
+      padding: 4px 10px 7px 10px;
       border-radius: 0;
+    }
+
+    /* Extension latérale jusqu'aux bords gauche/droit de l'iPhone sans altérer la géométrie du boîtier */
+    html.iphone-mode.black-top #top-hood::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: -1.5px;
+      left: -50vw;
+      right: -50vw;
+      background: #000000;
+      border-bottom: 1.5px solid #2b2e36;
+      z-index: -1;
+      pointer-events: none;
     }
 
     #screen-bezel {
@@ -768,7 +781,7 @@
     <div id="screen-bezel">
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v3.9)</strong>
+        <strong>Aucune ROM chargée (v4.0)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
           <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
@@ -1019,7 +1032,7 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v3.9</div>
+      <div class="modal-version">Version v4.0</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
 
       <div class="zoom-panel">
@@ -1088,7 +1101,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.9';
+    const APP_VERSION = 'v4.0';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');

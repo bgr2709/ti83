@@ -431,6 +431,126 @@
     .key.enter { background: var(--key-op); }
     .key.enter .main-lbl { font-size: calc(clamp(11.5px, 1.75vh, 16px) * var(--font-scale)); font-weight: 700; }
 
+    /* Modale */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    #modal-overlay.open { display: flex; }
+
+    #modal-box {
+      background: #23252a;
+      border: 1px solid #3c4048;
+      border-radius: 14px;
+      padding: 18px;
+      width: min(350px, 94vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      color: #f1f3f5;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    #modal-box h3 { margin: 0; font-size: 16px; text-align: center; color: #fff; }
+    .modal-version { font-size: 11px; color: #74c0fc; text-align: center; }
+    .modal-status { font-size: 12px; color: #adb5bd; text-align: center; }
+
+    .zoom-panel {
+      background: #191b1f;
+      border: 1px solid #32363e;
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .zoom-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #dee2e6;
+      font-weight: 600;
+    }
+    .zoom-val {
+      color: #74c0fc;
+      font-family: monospace;
+      font-size: 12px;
+    }
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .zoom-controls input[type="range"] {
+      flex: 1;
+      accent-color: #1b6ca8;
+      cursor: pointer;
+    }
+    .z-step {
+      background: #32363e;
+      color: #fff;
+      border: 1px solid #494e59;
+      border-radius: 6px;
+      width: 30px;
+      height: 28px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .zoom-presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .z-preset {
+      background: #2b2f37;
+      color: #e9ecef;
+      border: 1px solid #424752;
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .z-preset.active {
+      background: #1b6ca8;
+      border-color: #339af0;
+      color: #fff;
+    }
+
+    .m-btn {
+      background: #32363e;
+      color: #fff;
+      border: 1px solid #494e59;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      display: block;
+    }
+    .m-btn:hover { background: #3e434d; }
+    .m-btn.primary { background: #1b6ca8; border-color: #2684c7; }
+    .m-btn.danger { background: #7a2626; border-color: #9e3333; }
+    .m-btn.close { background: transparent; border-color: #444; color: #aaa; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -447,6 +567,7 @@
         <strong>Aucune ROM chargée (v3.6)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
+          <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
         </div>
         <div id="boot-msg"></div>
       </div>
@@ -687,29 +808,112 @@
   </div>
   </div>
 
+  <!-- Modale -->
+  <div id="modal-overlay">
+    <div id="modal-box">
+      <h3>TI-83 Premium CE</h3>
+      <div class="modal-version">Version v3.6</div>
+      <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
+
+      <div class="zoom-panel">
+        <div class="zoom-presets">
+          <button type="button" class="z-preset" id="btn-theme-white">Calculatrice Blanche</button>
+          <button type="button" class="z-preset" id="btn-theme-black">Calculatrice Noire</button>
+        </div>
+
+        <div class="zoom-presets">
+          <button type="button" class="z-preset" id="btn-icon-white">Icône Blanche</button>
+          <button type="button" class="z-preset" id="btn-icon-black">Icône Noire</button>
+        </div>
+
+        <div class="zoom-presets">
+          <button type="button" class="z-preset" id="btn-iphone-mode">Mode iPhone (Plein fond)</button>
+          <button type="button" class="z-preset" id="btn-desktop-mode">Mode Boîtier (Cadre)</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="zoom-header">
+            <span>Zoom (rapport H/L conservé)</span>
+            <span class="zoom-val" id="zoom-val-label">100%</span>
+          </div>
+          <div class="zoom-controls">
+            <button type="button" class="z-step" id="btn-zoom-out">−</button>
+            <input type="range" id="zoom-slider" min="70" max="115" step="1" value="100">
+            <button type="button" class="z-step" id="btn-zoom-in">+</button>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="zoom-header">
+            <span>Taille des caractères (touches)</span>
+            <span class="zoom-val" id="font-val-label">100%</span>
+          </div>
+          <div class="zoom-controls">
+            <button type="button" class="z-step" id="btn-font-out">−</button>
+            <input type="range" id="font-slider" min="75" max="135" step="1" value="100">
+            <button type="button" class="z-step" id="btn-font-in">+</button>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="zoom-header">
+            <span>Placement vertical</span>
+            <span class="zoom-val" id="posy-val-label">0 px</span>
+          </div>
+          <div class="zoom-controls">
+            <button type="button" class="z-step" id="btn-posy-up">▲</button>
+            <input type="range" id="posy-slider" min="-100" max="100" step="1" value="0">
+            <button type="button" class="z-step" id="btn-posy-down">▼</button>
+          </div>
+        </div>
+      </div>
+
+      <label for="romFileInput" class="m-btn primary">Charger un fichier .rom</label>
+
+      <button type="button" class="m-btn" id="btn-reload">Reset / Recharger la ROM</button>
+      <button type="button" class="m-btn close" id="btn-close-modal">Fermer</button>
+    </div>
+  </div>
+
   <script>
     const APP_VERSION = 'v3.6';
+    const screenZone = document.getElementById('screen-bezel');
+    const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
+    const romStatus = document.getElementById('rom-status');
     const bootMsg = document.getElementById('boot-msg');
     const canvas = document.getElementById('lcd');
     const ctx = canvas.getContext('2d');
 
-    // ---------- Affichage : applique les réglages déjà mémorisés (plus de fenêtre de réglages) ----------
-    const isMobileDefault = window.matchMedia('(max-width: 600px)').matches;
-    const calcTheme = localStorage.getItem('ti83_calc_theme') || 'white';
-    const iconTheme = localStorage.getItem('ti83_icon_theme') || 'white';
-    const uiZoom = parseInt(localStorage.getItem('ti83_ui_zoom') || '100', 10);
-    const uiFontZoom = parseInt(localStorage.getItem('ti83_ui_font') || '100', 10);
-    const uiPosY = parseInt(localStorage.getItem('ti83_ui_posy') || '0', 10);
-    const iphoneMode = (localStorage.getItem('ti83_iphone_mode') ?? (isMobileDefault ? '1' : '0')) === '1';
+    // ---------- Réglages Mode iPhone, Zoom (rapport H/L conservé) & Placement vertical ----------
+    const zoomSlider = document.getElementById('zoom-slider');
+    const zoomValLabel = document.getElementById('zoom-val-label');
+    const fontSlider = document.getElementById('font-slider');
+    const fontValLabel = document.getElementById('font-val-label');
+    const posySlider = document.getElementById('posy-slider');
+    const posyValLabel = document.getElementById('posy-val-label');
+    const btnThemeWhite = document.getElementById('btn-theme-white');
+    const btnThemeBlack = document.getElementById('btn-theme-black');
+    const btnIconWhite = document.getElementById('btn-icon-white');
+    const btnIconBlack = document.getElementById('btn-icon-black');
+    const btnIphoneMode = document.getElementById('btn-iphone-mode');
+    const btnDesktopMode = document.getElementById('btn-desktop-mode');
 
-    (function applyDisplaySettings() {
+    const isMobileDefault = window.matchMedia('(max-width: 600px)').matches;
+    let calcTheme = localStorage.getItem('ti83_calc_theme') || 'white';
+    let iconTheme = localStorage.getItem('ti83_icon_theme') || 'white';
+    let uiZoom = parseInt(localStorage.getItem('ti83_ui_zoom') || '100', 10);
+    let uiFontZoom = parseInt(localStorage.getItem('ti83_ui_font') || '100', 10);
+    let uiPosY = parseInt(localStorage.getItem('ti83_ui_posy') || '0', 10);
+    let iphoneMode = (localStorage.getItem('ti83_iphone_mode') ?? (isMobileDefault ? '1' : '0')) === '1';
+
+    function applyDisplaySettings() {
       const isBlack = (calcTheme === 'black');
       document.documentElement.classList.toggle('theme-black', isBlack);
       document.documentElement.classList.toggle('iphone-mode', iphoneMode);
       document.body.classList.toggle('iphone-mode', iphoneMode);
 
-      // Barre d'état iOS / Dynamic Island : blanche en thème blanc, noire en thème noir
+      // Barre d'état iOS / Dynamic Island : claire en thème blanc, noire en thème noir
       const mt = document.getElementById('meta-theme');
       if (mt) mt.setAttribute('content', isBlack ? '#000000' : '#f2f3f5');
 
@@ -721,7 +925,104 @@
       document.documentElement.style.setProperty('--zoom-scale', (uiZoom / 100).toFixed(2));
       document.documentElement.style.setProperty('--font-scale', (uiFontZoom / 100).toFixed(2));
       document.documentElement.style.setProperty('--offset-y', uiPosY + 'px');
-    })();
+
+      zoomSlider.value = String(uiZoom);
+      zoomValLabel.textContent = uiZoom + '%';
+      fontSlider.value = String(uiFontZoom);
+      fontValLabel.textContent = uiFontZoom + '%';
+      posySlider.value = String(uiPosY);
+      posyValLabel.textContent = (uiPosY > 0 ? '+' : '') + uiPosY + ' px';
+
+      btnThemeWhite.classList.toggle('active', !isBlack);
+      btnThemeBlack.classList.toggle('active', isBlack);
+      btnIconWhite.classList.toggle('active', iconTheme === 'white');
+      btnIconBlack.classList.toggle('active', iconTheme === 'black');
+      btnIphoneMode.classList.toggle('active', iphoneMode);
+      btnDesktopMode.classList.toggle('active', !iphoneMode);
+
+      localStorage.setItem('ti83_calc_theme', calcTheme);
+      localStorage.setItem('ti83_icon_theme', iconTheme);
+      localStorage.setItem('ti83_ui_zoom', String(uiZoom));
+      localStorage.setItem('ti83_ui_font', String(uiFontZoom));
+      localStorage.setItem('ti83_ui_posy', String(uiPosY));
+      localStorage.setItem('ti83_iphone_mode', iphoneMode ? '1' : '0');
+    }
+
+    btnThemeWhite.addEventListener('click', () => {
+      calcTheme = 'white';
+      applyDisplaySettings();
+    });
+    btnThemeBlack.addEventListener('click', () => {
+      calcTheme = 'black';
+      applyDisplaySettings();
+    });
+    btnIconWhite.addEventListener('click', () => {
+      iconTheme = 'white';
+      applyDisplaySettings();
+    });
+    btnIconBlack.addEventListener('click', () => {
+      iconTheme = 'black';
+      applyDisplaySettings();
+    });
+
+    zoomSlider.addEventListener('input', () => {
+      uiZoom = parseInt(zoomSlider.value, 10);
+      applyDisplaySettings();
+    });
+
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      uiZoom = Math.max(70, uiZoom - 1);
+      applyDisplaySettings();
+    });
+
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      uiZoom = Math.min(115, uiZoom + 1);
+      applyDisplaySettings();
+    });
+
+    fontSlider.addEventListener('input', () => {
+      uiFontZoom = parseInt(fontSlider.value, 10);
+      applyDisplaySettings();
+    });
+
+    document.getElementById('btn-font-out').addEventListener('click', () => {
+      uiFontZoom = Math.max(75, uiFontZoom - 2);
+      applyDisplaySettings();
+    });
+
+    document.getElementById('btn-font-in').addEventListener('click', () => {
+      uiFontZoom = Math.min(135, uiFontZoom + 2);
+      applyDisplaySettings();
+    });
+
+    posySlider.addEventListener('input', () => {
+      uiPosY = parseInt(posySlider.value, 10);
+      applyDisplaySettings();
+    });
+
+    document.getElementById('btn-posy-up').addEventListener('click', () => {
+      uiPosY = Math.max(-100, uiPosY - 2);
+      applyDisplaySettings();
+    });
+
+    document.getElementById('btn-posy-down').addEventListener('click', () => {
+      uiPosY = Math.min(100, uiPosY + 2);
+      applyDisplaySettings();
+    });
+
+    btnIphoneMode.addEventListener('click', () => {
+      iphoneMode = true;
+      applyDisplaySettings();
+    });
+
+    btnDesktopMode.addEventListener('click', () => {
+      iphoneMode = false;
+      uiZoom = 100;
+      uiPosY = 0;
+      applyDisplaySettings();
+    });
+
+    applyDisplaySettings();
 
     // ---------- Moteur & Diagnostic ----------
     let lastError = '';
@@ -757,6 +1058,55 @@
         return new TextDecoder().decode(new Uint8Array(buf, Module._emsc_log_ptr(), len));
       } catch (e) { return ''; }
     }
+
+    function openMenu() { modal.classList.add('open'); }
+    function closeMenu() { modal.classList.remove('open'); }
+
+    document.getElementById('btn-boot-menu').addEventListener('click', openMenu);
+
+    // Ouverture du menu par double appui (ou appui long 500 ms) sur l'écran LCD
+    let pressTimer = null;
+    let lastTapTime = 0;
+
+    screenZone.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      openMenu();
+    });
+
+    screenZone.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button, label')) return;
+      const now = Date.now();
+      if (now - lastTapTime < 350) {
+        clearTimeout(pressTimer);
+        openMenu();
+        lastTapTime = 0;
+        return;
+      }
+      lastTapTime = now;
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(openMenu, 500);
+    }, { passive: true });
+
+    ['touchend', 'touchcancel', 'touchmove'].forEach(evt => {
+      screenZone.addEventListener(evt, () => clearTimeout(pressTimer), { passive: true });
+    });
+
+    canvas.addEventListener('mousedown', () => {
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(openMenu, 550);
+    });
+    ['mouseup', 'mouseleave'].forEach(evt => {
+      canvas.addEventListener(evt, () => clearTimeout(pressTimer));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        modal.classList.contains('open') ? closeMenu() : openMenu();
+      }
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', closeMenu);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeMenu(); });
 
     // ---------- Persistance IndexedDB ----------
     const DB_NAME = 'TI83CE_WebDB';
@@ -833,6 +1183,7 @@
       currentRomBuffer = uint8Array;
       currentRomName = fileName;
       bootHint.style.display = 'none';
+      romStatus.textContent = `ROM active : ${fileName} (${(uint8Array.byteLength / 1048576).toFixed(2)} Mo)`;
       running = false;
       lastError = '';
       frameCount = 0;
@@ -870,7 +1221,15 @@
       const buf = new Uint8Array(await file.arrayBuffer());
       await saveRomToDB(buf, file.name);
       bootRom(buf, file.name);
+      closeMenu();
       e.target.value = '';
+    });
+
+    document.getElementById('btn-reload').addEventListener('click', () => {
+      if (currentRomBuffer) {
+        bootRom(currentRomBuffer, currentRomName);
+        closeMenu();
+      }
     });
 
     // ---------- Clavier ----------
@@ -917,7 +1276,9 @@
       }
     };
     document.addEventListener("touchmove", (e) => {
-      e.preventDefault();
+      if (!modal.classList.contains("open")) {
+        e.preventDefault();
+      }
     }, { passive: false });
   </script>
   <script src="CEmu.js" onerror="document.getElementById('boot-msg').textContent='Erreur 404: CEmu.js introuvable.'"></script>

@@ -54,6 +54,10 @@
       --dpad-sep: rgba(0,0,0,0.16);
       --dpad-press: rgba(0,0,0,0.18);
       --dpad-hub: #e9ebef;
+      --key-gloss-top: rgba(255,255,255,0.75);
+      --key-gloss-bot: rgba(0,0,0,0.07);
+      --key-hi: rgba(255,255,255,0.95);
+      --key-drop: 0 5px 7px rgba(0,0,0,0.17);
       --key-blue: #1a73b8;
       --key-green: #68b030;
       --lbl-blue: #1464a5;
@@ -86,6 +90,10 @@
       --dpad-sep: rgba(255,255,255,0.14);
       --dpad-press: rgba(255,255,255,0.20);
       --dpad-hub: #2b2e36;
+      --key-gloss-top: rgba(255,255,255,0.10);
+      --key-gloss-bot: rgba(0,0,0,0.20);
+      --key-hi: rgba(255,255,255,0.14);
+      --key-drop: 0 5px 7px rgba(0,0,0,0.60);
       --lbl-blue: #58b4ff;
       --lbl-green: #8ce048;
     }
@@ -119,6 +127,8 @@
       background-color: var(--bg-app);
       z-index: 45;
       pointer-events: none;
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
     }
 
     #viewport {
@@ -287,7 +297,7 @@
         linear-gradient(-45deg, transparent calc(50% - 0.5px), var(--dpad-sep) calc(50% - 0.5px), var(--dpad-sep) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
         var(--key-nav);
       border: 1px solid var(--key-nav-border);
-      box-shadow: 0 2px 0 var(--key-nav-shadow), inset 0 1px 2px rgba(255,255,255,0.35);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.45), 0 3px 0 var(--key-nav-shadow), var(--key-drop);
     }
     @supports (width: 1cqw) {
       .dpad { --dp: min(100cqw, 100cqh); }
@@ -359,13 +369,20 @@
     }
 
     .key {
-      background: var(--key-light);
+      background-color: var(--key-light);
+      background-image: linear-gradient(180deg, var(--key-gloss-top), var(--key-gloss-bot));
       color: var(--key-text);
       border: 1px solid var(--key-border);
-      border-radius: 8px;
+      border-bottom-color: var(--key-shadow);
+      border-radius: 9px;
       padding: 3px 4px 4px;
       cursor: pointer;
-      box-shadow: 0 2px 0 var(--key-shadow);
+      box-shadow:
+        inset 0 1px 0 var(--key-hi),
+        inset 0 -2px 0 rgba(0,0,0,0.06),
+        0 3px 0 var(--key-shadow),
+        var(--key-drop);
+      transition: transform 0.04s, box-shadow 0.04s;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -376,9 +393,20 @@
     }
 
     .key:active, .key.pressed {
-      transform: translateY(1px);
-      box-shadow: none;
-      background: var(--key-active);
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 3px rgba(0,0,0,0.20),
+        0 0 0 var(--key-shadow);
+      background-color: var(--key-active);
+      background-image: none;
+    }
+
+    .key.blue, .key.green {
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(0,0,0,0.12));
+    }
+    .key.blue:active, .key.blue.pressed, .key.green:active, .key.green.pressed {
+      box-shadow: inset 0 2px 3px rgba(0,0,0,0.30);
+      filter: brightness(0.92);
     }
 
     .sub-labels {
@@ -404,31 +432,31 @@
       color: var(--key-text);
     }
 
-    .key.fn-top { background: var(--key-fn); }
+    .key.fn-top { background-color: var(--key-fn); }
     .key.fn-top .main-lbl { font-size: calc(clamp(10.5px, 1.55vh, 14px) * var(--font-scale)); font-weight: 700; }
 
     .key.blue {
-      background: var(--key-blue);
+      background-color: var(--key-blue);
       color: #fff;
       border-color: #13578c;
-      box-shadow: 0 2px 0 #0e426b;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 0 #0e426b, var(--key-drop);
       justify-content: center;
     }
     .key.blue .main-lbl { color: #fff; font-size: calc(clamp(13px, 1.95vh, 18px) * var(--font-scale)); }
 
     .key.green {
-      background: var(--key-green);
+      background-color: var(--key-green);
       color: #fff;
       border-color: #4f8a22;
-      box-shadow: 0 2px 0 #3b6918;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 0 #3b6918, var(--key-drop);
     }
     .key.green .main-lbl { color: #fff; font-size: calc(clamp(13px, 1.95vh, 18px) * var(--font-scale)); }
     .key.green .lbl-2nd { color: #eaffd9; }
 
     .key.num .main-lbl { font-size: calc(clamp(15px, 2.3vh, 22px) * var(--font-scale)); font-weight: 700; }
-    .key.op { background: var(--key-op); }
+    .key.op { background-color: var(--key-op); }
     .key.op .main-lbl { font-size: calc(clamp(15px, 2.3vh, 22px) * var(--font-scale)); font-weight: 700; }
-    .key.enter { background: var(--key-op); }
+    .key.enter { background-color: var(--key-op); }
     .key.enter .main-lbl { font-size: calc(clamp(11.5px, 1.75vh, 16px) * var(--font-scale)); font-weight: 700; }
 
     /* Modale */
@@ -914,8 +942,27 @@
       document.body.classList.toggle('iphone-mode', iphoneMode);
 
       // Barre d'état iOS / Dynamic Island : claire en thème blanc, noire en thème noir
-      const mt = document.getElementById('meta-theme');
-      if (mt) mt.setAttribute('content', isBlack ? '#000000' : '#f2f3f5');
+      const barColor = isBlack ? '#000000' : '#f2f3f5';
+      let mt = document.getElementById('meta-theme');
+      if (mt) {
+        // On remplace l'élément (plus fiable qu'un simple setAttribute sur iOS)
+        const fresh = mt.cloneNode();
+        fresh.setAttribute('content', barColor);
+        mt.replaceWith(fresh);
+      }
+      // Couleur posée en dur (ne dépend plus de la variable CSS) + repeinture forcée
+      const shield = document.getElementById('statusBarShield');
+      document.documentElement.style.backgroundColor = barColor;
+      document.body.style.backgroundColor = barColor;
+      if (shield) {
+        shield.style.backgroundColor = barColor;
+        shield.style.display = 'none';
+        void shield.offsetHeight;
+        requestAnimationFrame(() => {
+          shield.style.display = '';
+          requestAnimationFrame(() => { shield.style.backgroundColor = barColor; });
+        });
+      }
 
       const appleIconLink = document.getElementById('link-apple-icon');
       const favIconLink = document.getElementById('link-favicon');

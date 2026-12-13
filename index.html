@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TI-83 Premium CE (v1.9)</title>
+  <title>TI-83 Premium CE (v2.0)</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -233,7 +233,8 @@
       font-family: monospace;
       font-size: 11px;
       color: #a9e34b;
-      max-height: 90px;
+      max-height: 150px;
+      white-space: pre-wrap;
       overflow-y: auto;
       word-break: break-all;
     }
@@ -265,7 +266,7 @@
       </div>
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v1.9)</strong>
+        <strong>Aucune ROM chargée (v2.0)</strong>
         <span>Double-cliquez ou maintenez l'écran appuyé pour charger votre fichier .rom</span>
       </div>
     </div>
@@ -273,23 +274,23 @@
     <div id="keypad-area">
       <!-- Rangée 1 -->
       <div class="row-5">
-        <button class="key fn-top" data-r="6" data-c="4">
+        <button class="key fn-top" data-r="1" data-c="4">
           <div class="sub-labels"><span class="lbl-2nd">graphstats</span><span class="lbl-alpha">f1</span></div>
           <span class="main-lbl">f(x)</span>
         </button>
-        <button class="key fn-top" data-r="6" data-c="3">
+        <button class="key fn-top" data-r="1" data-c="3">
           <div class="sub-labels"><span class="lbl-2nd">déf table</span><span class="lbl-alpha">f2</span></div>
           <span class="main-lbl">fenêtre</span>
         </button>
-        <button class="key fn-top" data-r="6" data-c="2">
+        <button class="key fn-top" data-r="1" data-c="2">
           <div class="sub-labels"><span class="lbl-2nd">format</span><span class="lbl-alpha">f3</span></div>
           <span class="main-lbl">zoom</span>
         </button>
-        <button class="key fn-top" data-r="6" data-c="1">
+        <button class="key fn-top" data-r="1" data-c="1">
           <div class="sub-labels"><span class="lbl-2nd">calculs</span><span class="lbl-alpha">f4</span></div>
           <span class="main-lbl">trace</span>
         </button>
-        <button class="key fn-top" data-r="6" data-c="0">
+        <button class="key fn-top" data-r="1" data-c="0">
           <div class="sub-labels"><span class="lbl-2nd">table</span><span class="lbl-alpha">f5</span></div>
           <span class="main-lbl">graphe</span>
         </button>
@@ -403,7 +404,7 @@
           <div class="sub-labels"><span class="lbl-2nd">}</span><span class="lbl-alpha">L</span></div>
           <span class="main-lbl">)</span>
         </button>
-        <button class="key op" data-r="1" data-c="4">
+        <button class="key op" data-r="6" data-c="4">
           <div class="sub-labels"><span class="lbl-2nd">e</span><span class="lbl-alpha">M</span></div>
           <span class="main-lbl">÷</span>
         </button>
@@ -427,7 +428,7 @@
           <div class="sub-labels"><span class="lbl-2nd">wₙ</span><span class="lbl-alpha">Q</span></div>
           <span class="main-lbl">9</span>
         </button>
-        <button class="key op" data-r="1" data-c="3">
+        <button class="key op" data-r="6" data-c="3">
           <div class="sub-labels"><span class="lbl-2nd">[</span><span class="lbl-alpha">R</span></div>
           <span class="main-lbl">×</span>
         </button>
@@ -451,7 +452,7 @@
           <div class="sub-labels"><span class="lbl-2nd">L6</span><span class="lbl-alpha">V</span></div>
           <span class="main-lbl">6</span>
         </button>
-        <button class="key op" data-r="1" data-c="2">
+        <button class="key op" data-r="6" data-c="2">
           <div class="sub-labels"><span class="lbl-2nd">]</span><span class="lbl-alpha">W</span></div>
           <span class="main-lbl">−</span>
         </button>
@@ -475,7 +476,7 @@
           <div class="sub-labels"><span class="lbl-2nd">L3</span><span class="lbl-alpha">θ</span></div>
           <span class="main-lbl">3</span>
         </button>
-        <button class="key op" data-r="1" data-c="1">
+        <button class="key op" data-r="6" data-c="1">
           <div class="sub-labels"><span class="lbl-2nd">mém</span><span class="lbl-alpha">"</span></div>
           <span class="main-lbl">+</span>
         </button>
@@ -499,7 +500,7 @@
           <div class="sub-labels"><span class="lbl-2nd">rép</span><span class="lbl-alpha">?</span></div>
           <span class="main-lbl">(-)</span>
         </button>
-        <button class="key enter" data-r="1" data-c="0">
+        <button class="key enter" data-r="6" data-c="0">
           <div class="sub-labels"><span class="lbl-2nd">précéd</span><span class="lbl-alpha">résol</span></div>
           <span class="main-lbl">entrer</span>
         </button>
@@ -511,7 +512,7 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v1.9</div>
+      <div class="modal-version">Version v2.0</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
       <div id="diag-box">Initialisation...</div>
 
@@ -528,7 +529,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.9';
+    const APP_VERSION = 'v2.0';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -539,20 +540,61 @@
 
     let pressTimer = null;
     let lastTapTime = 0;
+    let lastError = '';
 
     function logDiag(msg) {
       diagBox.textContent = msg;
       console.log('[TI83 ' + APP_VERSION + ']', msg);
     }
 
-    function openMenu() {
-      if (window.Module && typeof Module._emsc_debug_state === 'function') {
-        const pc = Module._emsc_debug_state().toString(16).toUpperCase().padStart(6, '0');
-        logDiag('PC=0x' + pc + ' | ROM active (' + APP_VERSION + ')');
-      }
-      modal.classList.add('open');
+    // ---------- Accès au moteur WASM ----------
+    function heapBuffer() {
+      const M = window.Module;
+      if (M && M.HEAPU8 && M.HEAPU8.buffer && M.HEAPU8.buffer.byteLength) return M.HEAPU8.buffer;
+      if (M && M.wasmMemory && M.wasmMemory.buffer) return M.wasmMemory.buffer;
+      if (typeof HEAPU8 !== 'undefined' && HEAPU8.buffer.byteLength) return HEAPU8.buffer;
+      return null;
     }
-    function closeMenu() { modal.classList.remove('open'); }
+    function engineReady() {
+      return !!(window.Module && typeof Module._emsc_load_rom === 'function');
+    }
+    function cemuLog() {
+      try {
+        const buf = heapBuffer();
+        if (!buf || !engineReady() || !Module._emsc_log_ptr) return '';
+        const len = Module._emsc_log_len();
+        if (!len) return '';
+        return new TextDecoder().decode(new Uint8Array(buf, Module._emsc_log_ptr(), len));
+      } catch (e) { return ''; }
+    }
+
+    function diagText() {
+      if (!engineReady()) return 'Moteur WASM non chargé (CEmu.js / CEmu.wasm).';
+      const h = (v, n) => (v >>> 0).toString(16).toUpperCase().padStart(n, '0');
+      const i = (k) => Module._emsc_info(k);
+      const lines = [
+        'PC=0x' + h(i(1), 6) + ' | ' + (running ? 'émulation en cours' : 'arrêtée') + ' | ' + APP_VERSION,
+        'frames=' + frameCount + ' | pixels allumés=' + litPixels + '/76800',
+        'off=' + i(2) + ' lcdCtl=0x' + h(i(3), 8) + ' panel=0x' + h(i(4), 2) +
+          ' port5=0x' + h(i(5), 2) + ' bl=' + (i(6) / 1000).toFixed(2)
+      ];
+      if (lastError) lines.push('ERREUR: ' + lastError);
+      const log = cemuLog().trim().split('\n').slice(-4).join('\n');
+      if (log) lines.push(log);
+      return lines.join('\n');
+    }
+
+    let diagTimer = null;
+    function openMenu() {
+      logDiag(diagText());
+      modal.classList.add('open');
+      clearInterval(diagTimer);
+      diagTimer = setInterval(() => logDiag(diagText()), 500);
+    }
+    function closeMenu() {
+      modal.classList.remove('open');
+      clearInterval(diagTimer);
+    }
 
     screenZone.addEventListener('dblclick', (e) => {
       e.preventDefault();
@@ -593,10 +635,11 @@
       closeMenu();
     });
 
-    // Persistance IndexedDB
+    // ---------- Persistance IndexedDB ----------
     const DB_NAME = 'TI83CE_WebDB';
     const STORE_NAME = 'roms';
     let currentRomBuffer = null;
+    let currentRomName = 'CE.rom';
 
     function openDB() {
       return new Promise((resolve, reject) => {
@@ -608,74 +651,124 @@
     }
 
     async function saveRomToDB(buffer, name) {
-      const db = await openDB();
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put({ buffer, name }, 'active_rom');
+      try {
+        const db = await openDB();
+        await new Promise((res, rej) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put({ buffer, name }, 'active_rom');
+          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+        });
+      } catch (e) { console.warn('IndexedDB:', e); }
     }
 
     async function loadRomFromDB() {
-      const db = await openDB();
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get('active_rom');
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
-      });
+      try {
+        const db = await openDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get('active_rom');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) { return null; }
     }
 
     async function clearRomDB() {
-      const db = await openDB();
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete('active_rom');
+      try {
+        const db = await openDB();
+        await new Promise((res) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete('active_rom');
+          tx.oncomplete = res; tx.onerror = res;
+        });
+      } catch (e) {}
     }
 
-    // Boucle de rafraîchissement LCD à 60 Hz depuis le framebuffer WASM
-    let renderLoopStarted = false;
-    function startLcdLoop() {
-      if (renderLoopStarted) return;
-      renderLoopStarted = true;
-      const imgData = ctx.createImageData(320, 240);
-      function frame() {
-        if (window.Module && typeof Module._emsc_get_frame === 'function') {
-          const ptr = Module._emsc_get_frame();
-          const heap = Module.HEAPU8 || (typeof HEAPU8 !== 'undefined' ? HEAPU8 : null);
-          if (ptr && heap) {
-            const src = heap.subarray(ptr, ptr + 320 * 240 * 4);
-            imgData.data.set(src);
-            ctx.putImageData(imgData, 0, 0);
-          }
-        }
-        requestAnimationFrame(frame);
+    // ---------- Boucle principale : émulation + affichage ----------
+    // CEmu tourne à CLOCK_RUN = 60 Hz par défaut : emu_run(1) = 1/60 s émulée.
+    // On rattrape le temps réel écoulé (plafonné) au lieu de supposer 60 fps.
+    let running = false;
+    let loopStarted = false;
+    let lastT = 0;
+    let acc = 0;
+    let frameCount = 0;
+    let litPixels = 0;
+
+    function drawFrame() {
+      const ptr = Module._emsc_get_frame();
+      const buf = heapBuffer();
+      if (!ptr || !buf) return;
+      const px = new Uint8ClampedArray(buf, ptr, 320 * 240 * 4);
+      ctx.putImageData(new ImageData(px, 320, 240), 0, 0);
+      frameCount++;
+      // Statistique légère (échantillon) pour le diagnostic
+      if (modal.classList.contains('open')) {
+        const u32 = new Uint32Array(buf, ptr, 320 * 240);
+        let n = 0;
+        for (let k = 0; k < u32.length; k += 7) if ((u32[k] & 0x00FFFFFF) !== 0) n++;
+        litPixels = n * 7;
       }
-      requestAnimationFrame(frame);
+    }
+
+    function mainLoop(t) {
+      requestAnimationFrame(mainLoop);
+      if (!running || !engineReady()) { lastT = t; return; }
+      const dt = Math.min(t - lastT, 100);
+      lastT = t;
+      acc += dt * 60 / 1000;
+      let n = Math.floor(acc);
+      acc -= n;
+      if (n > 6) n = 6;
+      try {
+        if (n > 0) Module._emsc_run(n);
+        drawFrame();
+      } catch (err) {
+        running = false;
+        lastError = (err && err.message) ? err.message : String(err);
+        logDiag('Émulateur arrêté : ' + lastError + '\n' + cemuLog().trim().split('\n').slice(-4).join('\n'));
+        console.error(err);
+      }
+    }
+
+    function startLoop() {
+      if (loopStarted) return;
+      loopStarted = true;
+      requestAnimationFrame(mainLoop);
     }
 
     function bootRom(uint8Array, fileName = 'CE.rom') {
       currentRomBuffer = uint8Array;
+      currentRomName = fileName;
       bootHint.style.display = 'none';
       romStatus.textContent = `ROM active : ${fileName} (${(uint8Array.byteLength / 1048576).toFixed(2)} Mo)`;
+      running = false;
+      lastError = '';
+      frameCount = 0;
+      acc = 0;
 
-      const fsObj = window.FS || window.Module?.FS;
-      if (!fsObj || !window.Module) {
-        logDiag('Erreur: CEmu.js ou FS absent.');
+      const fsObj = window.FS || (window.Module && window.Module.FS);
+      if (!engineReady() || !fsObj) {
+        lastError = 'CEmu.js / CEmu.wasm absent ou incomplet.';
+        logDiag('Erreur : ' + lastError);
         return;
       }
 
       try {
         fsObj.writeFile('/CE.rom', uint8Array);
-        if (typeof Module._emsc_load_rom === 'function') {
-          const state = Module._emsc_load_rom();
-          if (state === 0) {
-            logDiag('ROM valide démarrée (v1.9) avec DMA LCD actif.');
-            startLcdLoop();
-          } else {
-            logDiag('Erreur format ROM (code ' + state + ').');
-          }
+        const state = Module._emsc_load_rom();
+        if (state === 0) {
+          running = true;
+          lastT = performance.now();
+          startLoop();
+          logDiag('ROM valide, émulation démarrée (' + APP_VERSION + ').');
         } else {
-          logDiag('Erreur: _emsc_load_rom introuvable.');
+          lastError = 'ROM refusée par CEmu (code ' + state + ', 1 = invalide, 2 = pas une TI-83/84 CE).';
+          logDiag(lastError + '\n' + cemuLog().trim().split('\n').slice(-4).join('\n'));
+          bootHint.style.display = 'flex';
         }
       } catch (err) {
-        logDiag('Exception bootRom: ' + err.message);
+        lastError = err.message || String(err);
+        logDiag('Exception bootRom : ' + lastError);
       }
     }
 
@@ -686,11 +779,12 @@
       await saveRomToDB(buf, file.name);
       bootRom(buf, file.name);
       closeMenu();
+      e.target.value = '';
     });
 
     document.getElementById('btn-reload').addEventListener('click', () => {
       if (currentRomBuffer) {
-        bootRom(currentRomBuffer);
+        bootRom(currentRomBuffer, currentRomName);
         closeMenu();
       }
     });
@@ -698,25 +792,33 @@
     document.getElementById('btn-clear-db').addEventListener('click', async () => {
       await clearRomDB();
       currentRomBuffer = null;
+      running = false;
       romStatus.textContent = 'Aucune ROM en mémoire';
       bootHint.style.display = 'flex';
+      ctx.clearRect(0, 0, 320, 240);
       closeMenu();
     });
 
+    // ---------- Clavier ----------
     document.querySelectorAll('.key[data-r]').forEach(btn => {
       const r = parseInt(btn.dataset.r, 10);
       const c = parseInt(btn.dataset.c, 10);
+      let down = false;
 
       const press = (e) => {
         e.preventDefault();
+        if (down) return;
+        down = true;
         btn.classList.add('pressed');
-        window.Module?._emsc_key?.(r, c, 1);
+        if (engineReady()) Module._emsc_key(r, c, 1);
       };
 
       const release = (e) => {
         e.preventDefault();
+        if (!down) return;
+        down = false;
         btn.classList.remove('pressed');
-        window.Module?._emsc_key?.(r, c, 0);
+        if (engineReady()) Module._emsc_key(r, c, 0);
       };
 
       btn.addEventListener('pointerdown', press);
@@ -725,16 +827,24 @@
       btn.addEventListener('pointercancel', release);
     });
 
+    // ---------- Module Emscripten ----------
     window.Module = {
       onRuntimeInitialized: async function() {
-        logDiag('Moteur WASM CEmu prêt (v1.9).');
+        logDiag('Moteur WASM CEmu prêt (' + APP_VERSION + ').');
         const saved = await loadRomFromDB();
         if (saved && saved.buffer) {
           bootRom(saved.buffer, saved.name);
         }
-      }
+      },
+      onAbort: function(what) {
+        running = false;
+        lastError = 'abort: ' + what;
+        logDiag('Le moteur WASM a planté (' + what + ').\n' + cemuLog().trim().split('\n').slice(-4).join('\n'));
+      },
+      printErr: function(t) { console.warn(t); },
+      print: function(t) { console.log(t); }
     };
   </script>
-  <script src="CEmu.js" onerror="document.getElementById('diag-box').textContent='Erreur 404: CEmu.js introuvable.'"></script>
+  <script src="CEmu.js" onerror="document.getElementById('diag-box').textContent='Erreur 404: CEmu.js introuvable (le build GitHub Actions a-t-il réussi ?).'"></script>
 </body>
 </html>

@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TI-83 CE" />
-  <meta name="theme-color" content="#111215" />
-  <title>TI-83 Premium CE (v3.4)</title>
+  <meta name="theme-color" content="#000000" />
+  <title>TI-83 Premium CE (v3.5)</title>
   <link rel="apple-touch-icon" id="link-apple-icon" href="icon-white-180.png" />
   <link rel="icon" type="image/png" id="link-favicon" href="icon-white-512.png" />
   <script>
@@ -31,10 +31,10 @@
   </script>
   <style>
     :root {
-      --bg-app: #111215;
+      --bg-app: #000000;
       --bg-shell: #f2f3f5;
-      --shell-border: #222222;
-      --bg-bezel: #0d0e10;
+      --shell-border: #1e2026;
+      --bg-bezel: #050506;
       --key-light: #ffffff;
       --key-border: #c9cdd4;
       --key-shadow: #b4b9c2;
@@ -58,9 +58,9 @@
     }
 
     html.theme-black {
-      --bg-shell: #181a1f;
-      --shell-border: #2c303a;
-      --bg-bezel: #090a0c;
+      --bg-shell: #0a0b0d;
+      --shell-border: #22252d;
+      --bg-bezel: #000000;
       --key-light: #2b2e36;
       --key-border: #3d424d;
       --key-shadow: #121317;
@@ -113,7 +113,7 @@
       top: env(safe-area-inset-top, 0px);
       left: 0;
       right: 0;
-      bottom: env(safe-area-inset-bottom, 0px);
+      bottom: 0;
       overflow: hidden;
       background-color: var(--bg-app);
       display: flex;
@@ -136,7 +136,7 @@
       padding: 8px 9px 10px;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.85);
       border: 2px solid var(--shell-border);
       position: relative;
       transform: translateY(var(--offset-y));
@@ -148,7 +148,7 @@
       border-radius: 0;
       height: calc(100% * var(--zoom-scale));
       max-width: calc(100vw * var(--zoom-scale));
-      padding: 4px 6px 6px;
+      padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
     }
 
     #screen-bezel {
@@ -505,7 +505,7 @@
     <div id="screen-bezel">
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v3.4)</strong>
+        <strong>Aucune ROM chargée (v3.5)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
           <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
@@ -757,7 +757,7 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v3.4</div>
+      <div class="modal-version">Version v3.5</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
 
       <div class="zoom-panel">
@@ -825,7 +825,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.4';
+    const APP_VERSION = 'v3.5';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');

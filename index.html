@@ -4,26 +4,53 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" id="meta-status-bar" content="default" />
   <meta name="apple-mobile-web-app-title" content="TI-83 CE" />
-  <meta name="theme-color" content="#f2f3f5" />
-  <title>TI-83 Premium CE (v3.0)</title>
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="icon" type="image/png" href="icon-512.png" />
+  <meta name="theme-color" id="meta-theme-color" content="#f2f3f5" />
+  <title>TI-83 Premium CE (v3.1)</title>
+  <link rel="apple-touch-icon" id="link-apple-icon" href="icon-white-180.png" />
+  <link rel="icon" type="image/png" id="link-favicon" href="icon-white-512.png" />
   <script>
-    // Désactive tout ancien Service Worker pouvant retenir un ancien cache
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
     }
+    // Applique immédiatement le thème sauvegardé avant le premier rendu pour éviter tout flash de couleur sur la barre du haut
+    (function() {
+      const savedTheme = localStorage.getItem('ti83_calc_theme') || 'white';
+      const savedIcon = localStorage.getItem('ti83_icon_theme') || 'white';
+      if (savedTheme === 'black') {
+        document.documentElement.classList.add('theme-black');
+        const ms = document.getElementById('meta-status-bar');
+        const mt = document.getElementById('meta-theme-color');
+        if (ms) ms.setAttribute('content', 'black-translucent');
+        if (mt) mt.setAttribute('content', '#141519');
+      }
+      if (savedIcon === 'black') {
+        const ai = document.getElementById('link-apple-icon');
+        const fi = document.getElementById('link-favicon');
+        if (ai) ai.setAttribute('href', 'icon-black-180.png');
+        if (fi) fi.setAttribute('href', 'icon-black-512.png');
+      }
+    })();
   </script>
   <style>
     :root {
-      --bg-app: #111215;
+      --bg-outer: #f2f3f5;
       --bg-shell: #f2f3f5;
+      --shell-border: #cfd4dc;
       --bg-bezel: #0d0e10;
       --key-light: #ffffff;
+      --key-light-border: #c9cdd4;
+      --key-light-shadow: #b4b9c2;
+      --key-light-active: #e2e6ec;
+      --key-text: #111317;
       --key-op: #e3e6ea;
       --key-fn: #ebedf0;
+      --dpad-bg: #dcdfe4;
+      --dpad-border: #c9cdd4;
+      --key-nav: #c8cdd5;
+      --key-nav-border: #aeb4bd;
+      --key-nav-shadow: #9399a3;
       --key-blue: #1a73b8;
       --key-green: #68b030;
       --lbl-blue: #1464a5;
@@ -34,11 +61,43 @@
       --key-gap: 5px;
     }
 
+    /* Thème Complet Noir (TI-83 Premium CE Edition Noire) */
+    html.theme-black {
+      --bg-outer: #141519;
+      --bg-shell: #181a1f;
+      --shell-border: #2c303a;
+      --bg-bezel: #090a0c;
+      --key-light: #2b2e36;
+      --key-light-border: #3d424d;
+      --key-light-shadow: #121317;
+      --key-light-active: #3a3f4a;
+      --key-text: #f3f5f8;
+      --key-op: #363a45;
+      --key-fn: #24272e;
+      --dpad-bg: #24272e;
+      --dpad-border: #383d47;
+      --key-nav: #3d424f;
+      --key-nav-border: #525866;
+      --key-nav-shadow: #15171c;
+      --lbl-blue: #58b4ff;
+      --lbl-green: #8ce048;
+    }
+
+    /* Mode Desktop encadré si activé */
+    html.desktop-frame {
+      --bg-outer: #111215;
+    }
+
     * {
       box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
     }
 
     html, body {
@@ -49,29 +108,21 @@
       margin: 0;
       padding: 0;
       overflow: hidden;
-      background-color: var(--bg-app);
+      background-color: var(--bg-outer);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       overscroll-behavior: none;
     }
 
-    /* Mode iPhone : fond prolongé en blanc (#f2f3f5) jusqu'aux bords de l'écran */
-    html.iphone-mode, body.iphone-mode {
-      background-color: var(--bg-shell);
-    }
-
+    /* Bouclier opaque sur la zone de la barre d'état iOS : strictement de la couleur du thème */
     #statusBarShield {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       height: env(safe-area-inset-top, 0px);
-      background-color: var(--bg-app);
+      background-color: var(--bg-outer);
       z-index: 45;
       pointer-events: none;
-    }
-
-    body.iphone-mode #statusBarShield {
-      background-color: var(--bg-shell);
     }
 
     #viewport {
@@ -81,40 +132,36 @@
       right: 0;
       bottom: env(safe-area-inset-bottom, 0px);
       overflow: hidden;
-      background-color: var(--bg-app);
+      background-color: var(--bg-outer);
       display: flex;
       justify-content: center;
       align-items: center;
       z-index: 1;
     }
 
-    body.iphone-mode #viewport {
-      background-color: var(--bg-shell);
-    }
-
     /* Boîtier conservant toujours son rapport hauteur/largeur (aspect-ratio: 9 / 20.2) */
     #calc-shell {
-      height: calc(99% * var(--zoom-scale));
+      height: calc(100% * var(--zoom-scale));
       aspect-ratio: 9 / 20.2;
-      max-width: calc(98vw * var(--zoom-scale));
+      max-width: calc(100vw * var(--zoom-scale));
       background: var(--bg-shell);
-      border-radius: 20px;
-      padding: 8px 9px 10px;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      padding: 4px 6px 6px;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
-      border: 2px solid #222;
       position: relative;
       transform: translateY(var(--offset-y));
     }
 
-    body.iphone-mode #calc-shell {
-      border: none;
-      box-shadow: none;
-      border-radius: 0;
-      height: calc(100% * var(--zoom-scale));
-      max-width: calc(100vw * var(--zoom-scale));
-      padding: 4px 6px 6px;
+    html.desktop-frame #calc-shell {
+      height: calc(98% * var(--zoom-scale));
+      max-width: calc(98vw * var(--zoom-scale));
+      border-radius: 20px;
+      padding: 8px 9px 10px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      border: 2px solid var(--shell-border);
     }
 
     #screen-bezel {
@@ -233,21 +280,21 @@
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
       gap: 2px;
-      background: #dcdfe4;
+      background: var(--dpad-bg);
       border-radius: 50%;
       padding: 5px;
-      box-shadow: inset 0 1px 3px rgba(0,0,0,0.18);
-      border: 1px solid #c9cdd4;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.22);
+      border: 1px solid var(--dpad-border);
     }
 
     .key {
       background: var(--key-light);
-      color: #111;
-      border: 1px solid #c9cdd4;
+      color: var(--key-text);
+      border: 1px solid var(--key-light-border);
       border-radius: 8px;
-      padding: 3px 4px 4px;
+      padding: 2px 3px 3px;
       cursor: pointer;
-      box-shadow: 0 2px 0 #b4b9c2;
+      box-shadow: 0 2px 0 var(--key-light-shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -255,39 +302,42 @@
       width: 100%;
       height: 100%;
       min-height: 0;
+      overflow: hidden;
     }
 
     .key:active, .key.pressed {
       transform: translateY(1px);
       box-shadow: none;
-      background: #e2e6ec;
+      background: var(--key-light-active);
     }
 
+    /* Tailles en rem pilotées par html { font-size: calc(16px * var(--font-scale)) } comme le zoom texte de Chrome */
     .sub-labels {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: calc(clamp(7.5px, 1.15vh, 10.5px) * var(--font-scale));
-      line-height: 1;
+      font-size: 0.56rem;
+      line-height: 1.05;
       font-weight: 700;
       padding: 0 1px;
       white-space: nowrap;
-      overflow: hidden;
+      flex-shrink: 0;
     }
     .lbl-2nd { color: var(--lbl-blue); }
     .lbl-alpha { color: var(--lbl-green); }
 
     .main-lbl {
-      font-size: calc(clamp(12px, 1.85vh, 17px) * var(--font-scale));
+      font-size: 0.90rem;
       font-weight: 700;
       line-height: 1.05;
       margin: auto 0;
-      color: #111;
+      color: var(--key-text);
+      white-space: nowrap;
     }
 
     .key.fn-top { background: var(--key-fn); }
-    .key.fn-top .main-lbl { font-size: calc(clamp(10.5px, 1.55vh, 14px) * var(--font-scale)); font-weight: 700; }
+    .key.fn-top .main-lbl { font-size: 0.78rem; font-weight: 700; }
 
     .key.blue {
       background: var(--key-blue);
@@ -296,7 +346,7 @@
       box-shadow: 0 2px 0 #0e426b;
       justify-content: center;
     }
-    .key.blue .main-lbl { color: #fff; font-size: calc(clamp(13px, 1.95vh, 18px) * var(--font-scale)); }
+    .key.blue .main-lbl { color: #fff; font-size: 0.95rem; }
 
     .key.green {
       background: var(--key-green);
@@ -304,27 +354,26 @@
       border-color: #4f8a22;
       box-shadow: 0 2px 0 #3b6918;
     }
-    .key.green .main-lbl { color: #fff; font-size: calc(clamp(13px, 1.95vh, 18px) * var(--font-scale)); }
+    .key.green .main-lbl { color: #fff; font-size: 0.95rem; }
     .key.green .lbl-2nd { color: #eaffd9; }
 
-    .key.num .main-lbl { font-size: calc(clamp(15px, 2.3vh, 22px) * var(--font-scale)); font-weight: 700; }
+    .key.num .main-lbl { font-size: 1.15rem; font-weight: 700; }
     .key.op { background: var(--key-op); }
-    .key.op .main-lbl { font-size: calc(clamp(15px, 2.3vh, 22px) * var(--font-scale)); font-weight: 700; }
+    .key.op .main-lbl { font-size: 1.15rem; font-weight: 700; }
     .key.enter { background: var(--key-op); }
-    .key.enter .main-lbl { font-size: calc(clamp(11.5px, 1.75vh, 16px) * var(--font-scale)); font-weight: 700; }
+    .key.enter .main-lbl { font-size: 0.85rem; font-weight: 700; }
 
     .key.nav {
-      background: #c8cdd5;
-      border: 1px solid #aeb4bd;
+      background: var(--key-nav);
+      border: 1px solid var(--key-nav-border);
       border-radius: 50%;
       padding: 0;
       justify-content: center;
-      font-size: clamp(10px, 1.5vh, 14px);
-      box-shadow: 0 1px 0 #9399a3;
+      box-shadow: 0 1px 0 var(--key-nav-shadow);
     }
-    .key.nav .main-lbl { font-size: calc(clamp(10px, 1.5vh, 14px) * var(--font-scale)); }
+    .key.nav .main-lbl { font-size: 0.75rem; }
 
-    /* Modale */
+    /* Modale (tailles fixes en px pour ne pas être déformées par le zoom des touches) */
     #modal-overlay {
       position: fixed;
       inset: 0;
@@ -334,6 +383,7 @@
       align-items: center;
       z-index: 100;
       padding: 12px;
+      font-size: 14px;
     }
     #modal-overlay.open { display: flex; }
 
@@ -341,8 +391,8 @@
       background: #23252a;
       border: 1px solid #3c4048;
       border-radius: 14px;
-      padding: 18px;
-      width: min(350px, 94vw);
+      padding: 16px;
+      width: min(360px, 94vw);
       max-height: 92vh;
       overflow-y: auto;
       color: #f1f3f5;
@@ -364,6 +414,12 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
+    }
+    .group-caption {
+      font-size: 11px;
+      color: #9aa1ac;
+      font-weight: 600;
+      margin-bottom: -4px;
     }
     .slider-row {
       display: flex;
@@ -436,7 +492,7 @@
       font-family: monospace;
       font-size: 10.5px;
       color: #a9e34b;
-      max-height: 110px;
+      max-height: 95px;
       white-space: pre-wrap;
       overflow-y: auto;
       word-break: break-all;
@@ -446,9 +502,9 @@
       background: #32363e;
       color: #fff;
       border: 1px solid #494e59;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13.5px;
       cursor: pointer;
       text-align: center;
       font-weight: 600;
@@ -463,7 +519,6 @@
 <body>
   <div id="statusBarShield"></div>
 
-  <!-- Input fichier natif accessible via label for="romFileInput" -->
   <input type="file" id="romFileInput" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;">
 
   <div id="viewport">
@@ -471,7 +526,7 @@
     <div id="screen-bezel">
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v3.0)</strong>
+        <strong>Aucune ROM chargée (v3.1)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
           <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
@@ -723,18 +778,31 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v3.0</div>
+      <div class="modal-version">Version v3.1</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
 
       <div class="zoom-panel">
+        <div class="group-caption">Design de la calculatrice &amp; barre supérieure</div>
         <div class="zoom-presets">
-          <button type="button" class="z-preset" id="btn-iphone-mode">Mode iPhone (Fond blanc)</button>
-          <button type="button" class="z-preset" id="btn-desktop-mode">Mode Boîtier (Fond sombre)</button>
+          <button type="button" class="z-preset" id="btn-theme-white">Boîtier Blanc</button>
+          <button type="button" class="z-preset" id="btn-theme-black">Boîtier Noir</button>
+        </div>
+
+        <div class="group-caption">Icône écran d'accueil iPhone</div>
+        <div class="zoom-presets">
+          <button type="button" class="z-preset" id="btn-icon-white">Icône Blanche</button>
+          <button type="button" class="z-preset" id="btn-icon-black">Icône Noire</button>
+        </div>
+
+        <div class="group-caption">Affichage écran</div>
+        <div class="zoom-presets">
+          <button type="button" class="z-preset" id="btn-iphone-mode">Plein écran iPhone</button>
+          <button type="button" class="z-preset" id="btn-desktop-mode">Cadre PC / TNI</button>
         </div>
 
         <div class="slider-row">
           <div class="zoom-header">
-            <span>Zoom (rapport H/L conservé)</span>
+            <span>Zoom boîtier (rapport H/L conservé)</span>
             <span class="zoom-val" id="zoom-val-label">100%</span>
           </div>
           <div class="zoom-controls">
@@ -746,12 +814,12 @@
 
         <div class="slider-row">
           <div class="zoom-header">
-            <span>Taille des caractères (touches)</span>
+            <span>Zoom des caractères (touches)</span>
             <span class="zoom-val" id="font-val-label">100%</span>
           </div>
           <div class="zoom-controls">
             <button type="button" class="z-step" id="btn-font-out">−</button>
-            <input type="range" id="font-slider" min="75" max="135" step="1" value="100">
+            <input type="range" id="font-slider" min="65" max="150" step="1" value="100">
             <button type="button" class="z-step" id="btn-font-in">+</button>
           </div>
         </div>
@@ -781,7 +849,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.0';
+    const APP_VERSION = 'v3.1';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -790,27 +858,47 @@
     const canvas = document.getElementById('lcd');
     const ctx = canvas.getContext('2d');
 
-    // ---------- Réglages Mode iPhone, Zoom (rapport H/L conservé) & Placement vertical ----------
+    // ---------- Réglages Thème (Blanc/Noir), Icône (Blanche/Noire), Zooms & Placement ----------
     const zoomSlider = document.getElementById('zoom-slider');
     const zoomValLabel = document.getElementById('zoom-val-label');
     const fontSlider = document.getElementById('font-slider');
     const fontValLabel = document.getElementById('font-val-label');
     const posySlider = document.getElementById('posy-slider');
     const posyValLabel = document.getElementById('posy-val-label');
+
+    const btnThemeWhite = document.getElementById('btn-theme-white');
+    const btnThemeBlack = document.getElementById('btn-theme-black');
+    const btnIconWhite = document.getElementById('btn-icon-white');
+    const btnIconBlack = document.getElementById('btn-icon-black');
     const btnIphoneMode = document.getElementById('btn-iphone-mode');
     const btnDesktopMode = document.getElementById('btn-desktop-mode');
 
     const isMobileDefault = window.matchMedia('(max-width: 600px)').matches;
+    let calcTheme = localStorage.getItem('ti83_calc_theme') || 'white';
+    let iconTheme = localStorage.getItem('ti83_icon_theme') || 'white';
     let uiZoom = parseInt(localStorage.getItem('ti83_ui_zoom') || '100', 10);
     let uiFontZoom = parseInt(localStorage.getItem('ti83_ui_font') || '100', 10);
     let uiPosY = parseInt(localStorage.getItem('ti83_ui_posy') || '0', 10);
     let iphoneMode = (localStorage.getItem('ti83_iphone_mode') ?? (isMobileDefault ? '1' : '0')) === '1';
 
     function applyDisplaySettings() {
-      document.documentElement.classList.toggle('iphone-mode', iphoneMode);
-      document.body.classList.toggle('iphone-mode', iphoneMode);
-      const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) themeMeta.setAttribute('content', iphoneMode ? '#f2f3f5' : '#111215');
+      const isBlack = (calcTheme === 'black');
+      document.documentElement.classList.toggle('theme-black', isBlack);
+      document.documentElement.classList.toggle('desktop-frame', !iphoneMode);
+
+      const topBarColor = !iphoneMode ? '#111215' : (isBlack ? '#141519' : '#f2f3f5');
+      const statusBarStyle = (!iphoneMode || isBlack) ? 'black-translucent' : 'default';
+
+      const themeMeta = document.getElementById('meta-theme-color');
+      const statusMeta = document.getElementById('meta-status-bar');
+      if (themeMeta) themeMeta.setAttribute('content', topBarColor);
+      if (statusMeta) statusMeta.setAttribute('content', statusBarStyle);
+
+      // Mise à jour dynamique des liens d'icônes (effectif lors d'un ajout à l'écran d'accueil)
+      const appleIconLink = document.getElementById('link-apple-icon');
+      const favIconLink = document.getElementById('link-favicon');
+      if (appleIconLink) appleIconLink.setAttribute('href', iconTheme === 'black' ? 'icon-black-180.png' : 'icon-white-180.png');
+      if (favIconLink) favIconLink.setAttribute('href', iconTheme === 'black' ? 'icon-black-512.png' : 'icon-white-512.png');
 
       document.documentElement.style.setProperty('--zoom-scale', (uiZoom / 100).toFixed(2));
       document.documentElement.style.setProperty('--font-scale', (uiFontZoom / 100).toFixed(2));
@@ -823,25 +911,47 @@
       posySlider.value = String(uiPosY);
       posyValLabel.textContent = (uiPosY > 0 ? '+' : '') + uiPosY + ' px';
 
+      btnThemeWhite.classList.toggle('active', !isBlack);
+      btnThemeBlack.classList.toggle('active', isBlack);
+      btnIconWhite.classList.toggle('active', iconTheme === 'white');
+      btnIconBlack.classList.toggle('active', iconTheme === 'black');
       btnIphoneMode.classList.toggle('active', iphoneMode);
       btnDesktopMode.classList.toggle('active', !iphoneMode);
 
+      localStorage.setItem('ti83_calc_theme', calcTheme);
+      localStorage.setItem('ti83_icon_theme', iconTheme);
       localStorage.setItem('ti83_ui_zoom', String(uiZoom));
       localStorage.setItem('ti83_ui_font', String(uiFontZoom));
       localStorage.setItem('ti83_ui_posy', String(uiPosY));
       localStorage.setItem('ti83_iphone_mode', iphoneMode ? '1' : '0');
     }
 
+    btnThemeWhite.addEventListener('click', () => {
+      calcTheme = 'white';
+      applyDisplaySettings();
+    });
+    btnThemeBlack.addEventListener('click', () => {
+      calcTheme = 'black';
+      applyDisplaySettings();
+    });
+
+    btnIconWhite.addEventListener('click', () => {
+      iconTheme = 'white';
+      applyDisplaySettings();
+    });
+    btnIconBlack.addEventListener('click', () => {
+      iconTheme = 'black';
+      applyDisplaySettings();
+    });
+
     zoomSlider.addEventListener('input', () => {
       uiZoom = parseInt(zoomSlider.value, 10);
       applyDisplaySettings();
     });
-
     document.getElementById('btn-zoom-out').addEventListener('click', () => {
       uiZoom = Math.max(70, uiZoom - 1);
       applyDisplaySettings();
     });
-
     document.getElementById('btn-zoom-in').addEventListener('click', () => {
       uiZoom = Math.min(115, uiZoom + 1);
       applyDisplaySettings();
@@ -851,14 +961,12 @@
       uiFontZoom = parseInt(fontSlider.value, 10);
       applyDisplaySettings();
     });
-
     document.getElementById('btn-font-out').addEventListener('click', () => {
-      uiFontZoom = Math.max(75, uiFontZoom - 2);
+      uiFontZoom = Math.max(65, uiFontZoom - 2);
       applyDisplaySettings();
     });
-
     document.getElementById('btn-font-in').addEventListener('click', () => {
-      uiFontZoom = Math.min(135, uiFontZoom + 2);
+      uiFontZoom = Math.min(150, uiFontZoom + 2);
       applyDisplaySettings();
     });
 
@@ -866,12 +974,10 @@
       uiPosY = parseInt(posySlider.value, 10);
       applyDisplaySettings();
     });
-
     document.getElementById('btn-posy-up').addEventListener('click', () => {
       uiPosY = Math.max(-100, uiPosY - 2);
       applyDisplaySettings();
     });
-
     document.getElementById('btn-posy-down').addEventListener('click', () => {
       uiPosY = Math.min(100, uiPosY + 2);
       applyDisplaySettings();
@@ -881,7 +987,6 @@
       iphoneMode = true;
       applyDisplaySettings();
     });
-
     btnDesktopMode.addEventListener('click', () => {
       iphoneMode = false;
       uiZoom = 100;
@@ -956,7 +1061,6 @@
 
     document.getElementById('btn-boot-menu').addEventListener('click', openMenu);
 
-    // Ouverture du menu par double appui (ou appui long 500 ms) sur l'écran LCD
     let pressTimer = null;
     let lastTapTime = 0;
 
@@ -1203,6 +1307,7 @@
         logDiag('Le moteur WASM a planté (' + what + ').\n' + cemuLog().trim().split('\n').slice(-4).join('\n'));
       }
     };
+
     document.addEventListener("touchmove", (e) => {
       if (!modal.classList.contains("open")) {
         e.preventDefault();

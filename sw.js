@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ti83-ce-cache-v2.6';
-const ASSETS = ['./', './index.html', './manifest.json', './CEmu.js', './CEmu.wasm'];
+const CACHE_NAME = 'ti83-ce-cache-v2.8';
+const ASSETS = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icon-512.png', './CEmu.js', './CEmu.wasm'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).catch(() => {})));

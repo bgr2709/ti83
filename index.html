@@ -4,10 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#f2f3f5">
-  <title>TI-83 Premium CE (v2.6)</title>
+  <title>TI-83 Premium CE (v2.8)</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icon-512.png">
   <style>
     :root {
       --bg-app: #111215;
@@ -21,6 +23,7 @@
       --lbl-blue: #1464a5;
       --lbl-green: #488c1a;
       --zoom-scale: 1;
+      --font-scale: 1;
       --offset-y: 0px;
       --key-gap: 5px;
     }
@@ -230,7 +233,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: clamp(7.5px, 1.15vh, 10.5px);
+      font-size: calc(clamp(7.5px, 1.15vh, 10.5px) * var(--font-scale));
       line-height: 1;
       font-weight: 700;
       padding: 0 1px;
@@ -241,7 +244,7 @@
     .lbl-alpha { color: var(--lbl-green); }
 
     .main-lbl {
-      font-size: clamp(12px, 1.85vh, 17px);
+      font-size: calc(clamp(12px, 1.85vh, 17px) * var(--font-scale));
       font-weight: 700;
       line-height: 1.05;
       margin: auto 0;
@@ -249,7 +252,7 @@
     }
 
     .key.fn-top { background: var(--key-fn); }
-    .key.fn-top .main-lbl { font-size: clamp(10.5px, 1.55vh, 14px); font-weight: 700; }
+    .key.fn-top .main-lbl { font-size: calc(clamp(10.5px, 1.55vh, 14px) * var(--font-scale)); font-weight: 700; }
 
     .key.blue {
       background: var(--key-blue);
@@ -258,7 +261,7 @@
       box-shadow: 0 2px 0 #0e426b;
       justify-content: center;
     }
-    .key.blue .main-lbl { color: #fff; font-size: clamp(13px, 1.95vh, 18px); }
+    .key.blue .main-lbl { color: #fff; font-size: calc(clamp(13px, 1.95vh, 18px) * var(--font-scale)); }
 
     .key.green {
       background: var(--key-green);
@@ -266,14 +269,14 @@
       border-color: #4f8a22;
       box-shadow: 0 2px 0 #3b6918;
     }
-    .key.green .main-lbl { color: #fff; font-size: clamp(13px, 1.95vh, 18px); }
+    .key.green .main-lbl { color: #fff; font-size: calc(clamp(13px, 1.95vh, 18px) * var(--font-scale)); }
     .key.green .lbl-2nd { color: #eaffd9; }
 
-    .key.num .main-lbl { font-size: clamp(15px, 2.3vh, 22px); font-weight: 700; }
+    .key.num .main-lbl { font-size: calc(clamp(15px, 2.3vh, 22px) * var(--font-scale)); font-weight: 700; }
     .key.op { background: var(--key-op); }
-    .key.op .main-lbl { font-size: clamp(15px, 2.3vh, 22px); font-weight: 700; }
+    .key.op .main-lbl { font-size: calc(clamp(15px, 2.3vh, 22px) * var(--font-scale)); font-weight: 700; }
     .key.enter { background: var(--key-op); }
-    .key.enter .main-lbl { font-size: clamp(11.5px, 1.75vh, 16px); font-weight: 700; }
+    .key.enter .main-lbl { font-size: calc(clamp(11.5px, 1.75vh, 16px) * var(--font-scale)); font-weight: 700; }
 
     .key.nav {
       background: #c8cdd5;
@@ -284,7 +287,7 @@
       font-size: clamp(10px, 1.5vh, 14px);
       box-shadow: 0 1px 0 #9399a3;
     }
-    .key.nav .main-lbl { font-size: clamp(10px, 1.5vh, 14px); }
+    .key.nav .main-lbl { font-size: calc(clamp(10px, 1.5vh, 14px) * var(--font-scale)); }
 
     /* Modale */
     #modal-overlay {
@@ -423,6 +426,7 @@
   </style>
 </head>
 <body>
+  <div id="statusBarShield" style="position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#f2f3f5;z-index:9999;pointer-events:none;"></div>
 
   <!-- Input fichier natif accessible via label for="romFileInput" -->
   <input type="file" id="romFileInput" style="position:fixed;top:-100px;left:-100px;opacity:0;width:1px;height:1px;">
@@ -431,7 +435,7 @@
     <div id="screen-bezel">
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v2.6)</strong>
+        <strong>Aucune ROM chargée (v2.8)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
           <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
@@ -682,7 +686,7 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v2.6</div>
+      <div class="modal-version">Version v2.8</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
 
       <div class="zoom-panel">
@@ -700,6 +704,18 @@
             <button type="button" class="z-step" id="btn-zoom-out">−</button>
             <input type="range" id="zoom-slider" min="70" max="115" step="1" value="100">
             <button type="button" class="z-step" id="btn-zoom-in">+</button>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="zoom-header">
+            <span>Taille des caractères (touches)</span>
+            <span class="zoom-val" id="font-val-label">100%</span>
+          </div>
+          <div class="zoom-controls">
+            <button type="button" class="z-step" id="btn-font-out">−</button>
+            <input type="range" id="font-slider" min="75" max="135" step="1" value="100">
+            <button type="button" class="z-step" id="btn-font-in">+</button>
           </div>
         </div>
 
@@ -728,7 +744,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.6';
+    const APP_VERSION = 'v2.8';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -740,6 +756,8 @@
     // ---------- Réglages Mode iPhone, Zoom (rapport H/L conservé) & Placement vertical ----------
     const zoomSlider = document.getElementById('zoom-slider');
     const zoomValLabel = document.getElementById('zoom-val-label');
+    const fontSlider = document.getElementById('font-slider');
+    const fontValLabel = document.getElementById('font-val-label');
     const posySlider = document.getElementById('posy-slider');
     const posyValLabel = document.getElementById('posy-val-label');
     const btnIphoneMode = document.getElementById('btn-iphone-mode');
@@ -747,6 +765,7 @@
 
     const isMobileDefault = window.matchMedia('(max-width: 600px)').matches;
     let uiZoom = parseInt(localStorage.getItem('ti83_ui_zoom') || '100', 10);
+    let uiFontZoom = parseInt(localStorage.getItem('ti83_ui_font') || '100', 10);
     let uiPosY = parseInt(localStorage.getItem('ti83_ui_posy') || '0', 10);
     let iphoneMode = (localStorage.getItem('ti83_iphone_mode') ?? (isMobileDefault ? '1' : '0')) === '1';
 
@@ -757,10 +776,13 @@
       if (themeMeta) themeMeta.setAttribute('content', iphoneMode ? '#f2f3f5' : '#111215');
 
       document.documentElement.style.setProperty('--zoom-scale', (uiZoom / 100).toFixed(2));
+      document.documentElement.style.setProperty('--font-scale', (uiFontZoom / 100).toFixed(2));
       document.documentElement.style.setProperty('--offset-y', uiPosY + 'px');
 
       zoomSlider.value = String(uiZoom);
       zoomValLabel.textContent = uiZoom + '%';
+      fontSlider.value = String(uiFontZoom);
+      fontValLabel.textContent = uiFontZoom + '%';
       posySlider.value = String(uiPosY);
       posyValLabel.textContent = (uiPosY > 0 ? '+' : '') + uiPosY + ' px';
 
@@ -768,6 +790,7 @@
       btnDesktopMode.classList.toggle('active', !iphoneMode);
 
       localStorage.setItem('ti83_ui_zoom', String(uiZoom));
+      localStorage.setItem('ti83_ui_font', String(uiFontZoom));
       localStorage.setItem('ti83_ui_posy', String(uiPosY));
       localStorage.setItem('ti83_iphone_mode', iphoneMode ? '1' : '0');
     }
@@ -784,6 +807,21 @@
 
     document.getElementById('btn-zoom-in').addEventListener('click', () => {
       uiZoom = Math.min(115, uiZoom + 1);
+      applyDisplaySettings();
+    });
+
+    fontSlider.addEventListener('input', () => {
+      uiFontZoom = parseInt(fontSlider.value, 10);
+      applyDisplaySettings();
+    });
+
+    document.getElementById('btn-font-out').addEventListener('click', () => {
+      uiFontZoom = Math.max(75, uiFontZoom - 2);
+      applyDisplaySettings();
+    });
+
+    document.getElementById('btn-font-in').addEventListener('click', () => {
+      uiFontZoom = Math.min(135, uiFontZoom + 2);
       applyDisplaySettings();
     });
 

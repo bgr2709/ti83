@@ -4,25 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" id="meta-status-bar" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TI-83 CE" />
+  <meta name="color-scheme" id="meta-color-scheme" content="light" />
   <meta name="theme-color" id="meta-theme-color" content="#f2f3f5" />
-  <title>TI-83 Premium CE (v3.1)</title>
+  <title>TI-83 Premium CE (v3.2)</title>
   <link rel="apple-touch-icon" id="link-apple-icon" href="icon-white-180.png" />
   <link rel="icon" type="image/png" id="link-favicon" href="icon-white-512.png" />
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
     }
-    // Applique immédiatement le thème sauvegardé avant le premier rendu pour éviter tout flash de couleur sur la barre du haut
+    (async function autoCheckUpdate() {
+      const CURRENT_BUILD = "3.2";
+      try {
+        if (sessionStorage.getItem("ti83_checked_this_boot")) return;
+        sessionStorage.setItem("ti83_checked_this_boot", "1");
+        const res = await fetch(window.location.pathname + "?vcheck=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const html = await res.text();
+        const match = html.match(/const CURRENT_BUILD\s*=\s*"([^"]+)"/);
+        const remoteBuild = match ? match[1] : null;
+        if (remoteBuild && remoteBuild !== CURRENT_BUILD) {
+          window.location.replace(window.location.pathname + "?v=" + encodeURIComponent(remoteBuild));
+        }
+      } catch (e) {}
+    })();
     (function() {
       const savedTheme = localStorage.getItem('ti83_calc_theme') || 'white';
       const savedIcon = localStorage.getItem('ti83_icon_theme') || 'white';
       if (savedTheme === 'black') {
         document.documentElement.classList.add('theme-black');
-        const ms = document.getElementById('meta-status-bar');
+        const cs = document.getElementById('meta-color-scheme');
         const mt = document.getElementById('meta-theme-color');
-        if (ms) ms.setAttribute('content', 'black-translucent');
+        if (cs) cs.setAttribute('content', 'dark');
         if (mt) mt.setAttribute('content', '#141519');
       }
       if (savedIcon === 'black') {
@@ -108,7 +123,7 @@
       margin: 0;
       padding: 0;
       overflow: hidden;
-      background-color: var(--bg-outer);
+      background-color: #f2f3f5;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       overscroll-behavior: none;
     }
@@ -120,7 +135,7 @@
       left: 0;
       right: 0;
       height: env(safe-area-inset-top, 0px);
-      background-color: var(--bg-outer);
+      background-color: #f2f3f5;
       z-index: 45;
       pointer-events: none;
     }
@@ -132,7 +147,7 @@
       right: 0;
       bottom: env(safe-area-inset-bottom, 0px);
       overflow: hidden;
-      background-color: var(--bg-outer);
+      background-color: #f2f3f5;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -526,7 +541,7 @@
     <div id="screen-bezel">
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v3.1)</strong>
+        <strong>Aucune ROM chargée (v3.2)</strong>
         <div class="boot-actions">
           <label for="romFileInput" class="boot-btn">Choisir fichier .rom</label>
           <button type="button" class="boot-btn sec" id="btn-boot-menu">Réglages</button>
@@ -778,7 +793,7 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v3.1</div>
+      <div class="modal-version">Version v3.2</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
 
       <div class="zoom-panel">
@@ -849,7 +864,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v3.1';
+    const APP_VERSION = 'v3.2';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -887,12 +902,17 @@
       document.documentElement.classList.toggle('desktop-frame', !iphoneMode);
 
       const topBarColor = !iphoneMode ? '#111215' : (isBlack ? '#141519' : '#f2f3f5');
-      const statusBarStyle = (!iphoneMode || isBlack) ? 'black-translucent' : 'default';
+      const colorScheme = (!iphoneMode || isBlack) ? 'dark' : 'light';
 
       const themeMeta = document.getElementById('meta-theme-color');
-      const statusMeta = document.getElementById('meta-status-bar');
+      const schemeMeta = document.getElementById('meta-color-scheme');
       if (themeMeta) themeMeta.setAttribute('content', topBarColor);
-      if (statusMeta) statusMeta.setAttribute('content', statusBarStyle);
+      if (schemeMeta) schemeMeta.setAttribute('content', colorScheme);
+
+      document.documentElement.style.backgroundColor = topBarColor;
+      document.body.style.backgroundColor = topBarColor;
+      const shield = document.getElementById('statusBarShield');
+      if (shield) shield.style.backgroundColor = topBarColor;
 
       // Mise à jour dynamique des liens d'icônes (effectif lors d'un ajout à l'écran d'accueil)
       const appleIconLink = document.getElementById('link-apple-icon');

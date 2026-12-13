@@ -2,8 +2,10 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TI-83 Premium CE (v2.0)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>TI-83 Premium CE (v2.1)</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -17,43 +19,68 @@
       --key-green: #68b030;
       --lbl-blue: #1665a3;
       --lbl-green: #4c8c1d;
+      --ui-scale: 1;
+      --shell-radius: 20px;
+      --shell-pad-x: 1.2vh;
+      --key-gap: 0.48vh;
     }
 
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
     body {
-      margin: 0;
-      background: var(--bg-app);
-      height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
     }
 
     #calc-shell {
-      height: 98dvh;
-      aspect-ratio: 9 / 21;
-      max-width: 96vw;
+      height: 99dvh;
+      aspect-ratio: 9 / 20.5;
+      max-width: 99vw;
       background: var(--bg-shell);
-      border-radius: 22px;
-      padding: 1.4vh 1.6vh 2vh;
+      border-radius: var(--shell-radius);
+      padding: calc(1vh + env(safe-area-inset-top, 0px)) var(--shell-pad-x) calc(1.2vh + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       box-shadow: 0 20px 50px rgba(0,0,0,0.75);
       border: 2px solid #222;
+      transform: scale(var(--ui-scale));
+      transform-origin: center center;
+      transition: transform 0.12s ease-out, border-radius 0.15s ease;
+    }
+
+    /* Mode plein cadre (zoom >= 108% ou mode bord à bord) : remplit tout l'écran mobile */
+    body.edge-to-edge #calc-shell {
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      aspect-ratio: unset;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      padding: calc(0.6vh + env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-left, 6px)) calc(0.8vh + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-right, 6px));
     }
 
     #screen-bezel {
       background: var(--bg-bezel);
-      padding: 0.8vh 1.1vh 1.1vh;
+      padding: 0.65vh 0.9vh 0.85vh;
       border-radius: 12px 12px 8px 8px;
-      margin-bottom: 1.2vh;
+      margin-bottom: 0.85vh;
       position: relative;
       display: flex;
       flex-direction: column;
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
+      flex-shrink: 0;
     }
 
     #brand-header {
@@ -62,7 +89,7 @@
       align-items: baseline;
       color: #d8dce3;
       font-size: clamp(9px, 1.3vh, 12px);
-      padding: 0 2px 0.6vh;
+      padding: 0 2px 0.45vh;
       letter-spacing: 0.3px;
     }
     #brand-header .ti { font-weight: 700; font-size: clamp(8px, 1.1vh, 10px); color: #adb5bd; }
@@ -99,38 +126,58 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 0.55vh;
+      justify-content: stretch;
+      gap: var(--key-gap);
+      min-height: 0;
     }
 
     .row-5 {
+      flex: 1;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 0.6vh;
+      gap: var(--key-gap);
+      min-height: 0;
+    }
+
+    .row-5.fn-row {
+      flex: 0.82;
     }
 
     .top-cluster {
+      flex: 2.05;
       display: grid;
-      grid-template-columns: 3fr 2fr;
-      gap: 0.6vh;
-      align-items: center;
+      grid-template-columns: 3.1fr 2fr;
+      gap: var(--key-gap);
+      align-items: stretch;
+      min-height: 0;
     }
 
     .left-fn {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 0.6vh;
+      grid-template-rows: repeat(2, 1fr);
+      gap: var(--key-gap);
+      min-height: 0;
+    }
+
+    .dpad-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 0;
     }
 
     .dpad {
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
-      gap: 0.3vh;
-      aspect-ratio: 1 / 1;
+      gap: 2px;
       background: #dcdfe4;
       border-radius: 50%;
-      padding: 0.5vh;
+      padding: 4px;
       box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
     }
 
@@ -138,16 +185,18 @@
       background: var(--key-light);
       color: #111;
       border: 1px solid #c5c9d0;
-      border-radius: 6px;
-      padding: 0.25vh 0.3vh 0.35vh;
+      border-radius: 7px;
+      padding: 2px 3px 3px;
       cursor: pointer;
       box-shadow: 0 2px 0 #b0b5bd;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      min-height: 3.6vh;
-      transition: transform 0.04s;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      transition: transform 0.04s, background-color 0.04s;
     }
 
     .key:active, .key.pressed {
@@ -160,52 +209,56 @@
       width: 100%;
       display: flex;
       justify-content: space-between;
-      font-size: clamp(6.5px, 0.95vh, 9.5px);
+      font-size: clamp(7px, 1.05vh, 10px);
       line-height: 1;
-      font-weight: 600;
+      font-weight: 700;
       padding: 0 1px;
+      white-space: nowrap;
+      overflow: hidden;
     }
     .lbl-2nd { color: var(--lbl-blue); }
     .lbl-alpha { color: var(--lbl-green); }
 
     .main-lbl {
-      font-size: clamp(9.5px, 1.45vh, 14px);
+      font-size: clamp(11px, 1.7vh, 16px);
       font-weight: 600;
-      line-height: 1.1;
+      line-height: 1.05;
+      margin: auto 0;
     }
 
-    .key.fn-top { background: var(--key-fn); min-height: 3.1vh; }
-    .key.fn-top .main-lbl { font-size: clamp(8.5px, 1.25vh, 12px); }
+    .key.fn-top { background: var(--key-fn); }
+    .key.fn-top .main-lbl { font-size: clamp(9.5px, 1.4vh, 13px); }
 
     .key.blue { background: var(--key-blue); color: #fff; border-color: #13578c; box-shadow: 0 2px 0 #0e426b; justify-content: center; }
     .key.green { background: var(--key-green); color: #fff; border-color: #4f8a22; box-shadow: 0 2px 0 #3b6918; }
     .key.green .lbl-2nd { color: #eaffd9; }
 
-    .key.num .main-lbl { font-size: clamp(12px, 1.8vh, 17px); font-weight: 700; }
+    .key.num .main-lbl { font-size: clamp(14px, 2.2vh, 21px); font-weight: 700; }
     .key.op { background: var(--key-op); }
-    .key.op .main-lbl { font-size: clamp(12px, 1.8vh, 17px); }
+    .key.op .main-lbl { font-size: clamp(14px, 2.2vh, 21px); }
     .key.enter { background: var(--key-op); }
-    .key.enter .main-lbl { font-size: clamp(10px, 1.45vh, 14px); font-weight: 700; }
+    .key.enter .main-lbl { font-size: clamp(11px, 1.65vh, 15px); font-weight: 700; }
 
     .key.nav {
       background: #c8cdd5;
       border: 1px solid #aeb4bd;
       border-radius: 50%;
-      min-height: unset;
+      padding: 0;
       justify-content: center;
-      font-size: clamp(9px, 1.3vh, 12px);
+      font-size: clamp(10px, 1.5vh, 14px);
       box-shadow: 0 1px 0 #9399a3;
     }
 
+    /* Modale sans backdrop-filter (suppression du flou iOS) */
     #modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.78);
       display: none;
       justify-content: center;
       align-items: center;
       z-index: 100;
+      padding: 12px;
     }
     #modal-overlay.open { display: flex; }
 
@@ -213,27 +266,97 @@
       background: #23252a;
       border: 1px solid #3c4048;
       border-radius: 14px;
-      padding: 20px;
-      width: min(340px, 92vw);
+      padding: 18px;
+      width: min(350px, 94vw);
+      max-height: 92dvh;
+      overflow-y: auto;
       color: #f1f3f5;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.65);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
-    #modal-box h3 { margin: 0 0 2px; font-size: 16px; text-align: center; color: #fff; }
-    .modal-version { font-size: 11px; color: #74c0fc; text-align: center; margin-bottom: 4px; }
-    .modal-status { font-size: 12px; color: #adb5bd; text-align: center; margin-bottom: 4px; }
+    #modal-box h3 { margin: 0; font-size: 16px; text-align: center; color: #fff; }
+    .modal-version { font-size: 11px; color: #74c0fc; text-align: center; }
+    .modal-status { font-size: 12px; color: #adb5bd; text-align: center; }
+
+    .zoom-panel {
+      background: #191b1f;
+      border: 1px solid #32363e;
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .zoom-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #dee2e6;
+      font-weight: 600;
+    }
+    .zoom-val {
+      color: #74c0fc;
+      font-family: monospace;
+      font-size: 12px;
+    }
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .zoom-controls input[type="range"] {
+      flex: 1;
+      accent-color: #1b6ca8;
+      cursor: pointer;
+    }
+    .z-step {
+      background: #32363e;
+      color: #fff;
+      border: 1px solid #494e59;
+      border-radius: 6px;
+      width: 30px;
+      height: 28px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .zoom-presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .z-preset {
+      background: #2b2f37;
+      color: #e9ecef;
+      border: 1px solid #424752;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .z-preset.active {
+      background: #1b6ca8;
+      border-color: #339af0;
+      color: #fff;
+    }
+
     #diag-box {
       background: #16181c;
       border: 1px solid #32363e;
       border-radius: 6px;
       padding: 8px;
       font-family: monospace;
-      font-size: 11px;
+      font-size: 10.5px;
       color: #a9e34b;
-      max-height: 150px;
+      max-height: 110px;
       white-space: pre-wrap;
       overflow-y: auto;
       word-break: break-all;
@@ -243,9 +366,9 @@
       background: #32363e;
       color: #fff;
       border: 1px solid #494e59;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13.5px;
       cursor: pointer;
       text-align: center;
       font-weight: 500;
@@ -266,14 +389,14 @@
       </div>
       <canvas id="lcd" width="320" height="240"></canvas>
       <div id="boot-hint">
-        <strong>Aucune ROM chargée (v2.0)</strong>
+        <strong>Aucune ROM chargée (v2.1)</strong>
         <span>Double-cliquez ou maintenez l'écran appuyé pour charger votre fichier .rom</span>
       </div>
     </div>
 
     <div id="keypad-area">
       <!-- Rangée 1 -->
-      <div class="row-5">
+      <div class="row-5 fn-row">
         <button class="key fn-top" data-r="1" data-c="4">
           <div class="sub-labels"><span class="lbl-2nd">graphstats</span><span class="lbl-alpha">f1</span></div>
           <span class="main-lbl">f(x)</span>
@@ -325,16 +448,18 @@
           </button>
         </div>
 
-        <div class="dpad">
-          <div></div>
-          <button class="key nav" data-r="7" data-c="3">▲</button>
-          <div></div>
-          <button class="key nav" data-r="7" data-c="1">◄</button>
-          <div></div>
-          <button class="key nav" data-r="7" data-c="2">►</button>
-          <div></div>
-          <button class="key nav" data-r="7" data-c="0">▼</button>
-          <div></div>
+        <div class="dpad-wrap">
+          <div class="dpad">
+            <div></div>
+            <button class="key nav" data-r="7" data-c="3">▲</button>
+            <div></div>
+            <button class="key nav" data-r="7" data-c="1">◄</button>
+            <div></div>
+            <button class="key nav" data-r="7" data-c="2">►</button>
+            <div></div>
+            <button class="key nav" data-r="7" data-c="0">▼</button>
+            <div></div>
+          </div>
         </div>
       </div>
 
@@ -512,8 +637,26 @@
   <div id="modal-overlay">
     <div id="modal-box">
       <h3>TI-83 Premium CE</h3>
-      <div class="modal-version">Version v2.0</div>
+      <div class="modal-version">Version v2.1</div>
       <div class="modal-status" id="rom-status">Aucune ROM en mémoire</div>
+
+      <!-- Réglage de zoom et cadrage mobile -->
+      <div class="zoom-panel">
+        <div class="zoom-header">
+          <span>Zoom / Cadrage écran</span>
+          <span class="zoom-val" id="zoom-val-label">Plein écran</span>
+        </div>
+        <div class="zoom-controls">
+          <button type="button" class="z-step" id="btn-zoom-out">−</button>
+          <input type="range" id="zoom-slider" min="85" max="125" step="1" value="100">
+          <button type="button" class="z-step" id="btn-zoom-in">+</button>
+        </div>
+        <div class="zoom-presets">
+          <button type="button" class="z-preset" id="btn-edge-mode">Bords iPhone (100%)</button>
+          <button type="button" class="z-preset" id="btn-ratio-mode">Format Boîtier</button>
+        </div>
+      </div>
+
       <div id="diag-box">Initialisation...</div>
 
       <label class="m-btn primary">
@@ -529,7 +672,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v2.0';
+    const APP_VERSION = 'v2.1';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -537,6 +680,56 @@
     const diagBox = document.getElementById('diag-box');
     const canvas = document.getElementById('lcd');
     const ctx = canvas.getContext('2d');
+
+    // ---------- Réglage de Zoom & Mode Bords iPhone ----------
+    const zoomSlider = document.getElementById('zoom-slider');
+    const zoomValLabel = document.getElementById('zoom-val-label');
+    const btnEdgeMode = document.getElementById('btn-edge-mode');
+    const btnRatioMode = document.getElementById('btn-ratio-mode');
+
+    const isMobileDefault = window.matchMedia('(max-width: 600px)').matches;
+    let uiZoom = parseInt(localStorage.getItem('ti83_ui_zoom') || '100', 10);
+    let edgeToEdge = (localStorage.getItem('ti83_edge_mode') ?? (isMobileDefault ? '1' : '0')) === '1';
+
+    function applyZoomSettings() {
+      document.body.classList.toggle('edge-to-edge', edgeToEdge);
+      document.documentElement.style.setProperty('--ui-scale', (uiZoom / 100).toFixed(2));
+      zoomSlider.value = String(uiZoom);
+      zoomValLabel.textContent = (edgeToEdge ? 'Bords iPhone · ' : 'Boîtier · ') + uiZoom + '%';
+      btnEdgeMode.classList.toggle('active', edgeToEdge);
+      btnRatioMode.classList.toggle('active', !edgeToEdge);
+      localStorage.setItem('ti83_ui_zoom', String(uiZoom));
+      localStorage.setItem('ti83_edge_mode', edgeToEdge ? '1' : '0');
+    }
+
+    zoomSlider.addEventListener('input', () => {
+      uiZoom = parseInt(zoomSlider.value, 10);
+      applyZoomSettings();
+    });
+
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      uiZoom = Math.max(85, uiZoom - 2);
+      applyZoomSettings();
+    });
+
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      uiZoom = Math.min(125, uiZoom + 2);
+      applyZoomSettings();
+    });
+
+    btnEdgeMode.addEventListener('click', () => {
+      edgeToEdge = true;
+      uiZoom = 100;
+      applyZoomSettings();
+    });
+
+    btnRatioMode.addEventListener('click', () => {
+      edgeToEdge = false;
+      uiZoom = 100;
+      applyZoomSettings();
+    });
+
+    applyZoomSettings();
 
     let pressTimer = null;
     let lastTapTime = 0;
@@ -579,9 +772,12 @@
           ' port5=0x' + h(i(5), 2) + ' bl=' + (i(6) / 1000).toFixed(2)
       ];
       if (lastError) lines.push('ERREUR: ' + lastError);
-      const log = cemuLog().trim().split('\n').slice(-4).join('\n');
+      const log = cemuLog().trim().split('
+').slice(-4).join('
+');
       if (log) lines.push(log);
-      return lines.join('\n');
+      return lines.join('
+');
     }
 
     let diagTimer = null;
@@ -685,8 +881,6 @@
     }
 
     // ---------- Boucle principale : émulation + affichage ----------
-    // CEmu tourne à CLOCK_RUN = 60 Hz par défaut : emu_run(1) = 1/60 s émulée.
-    // On rattrape le temps réel écoulé (plafonné) au lieu de supposer 60 fps.
     let running = false;
     let loopStarted = false;
     let lastT = 0;
@@ -701,7 +895,6 @@
       const px = new Uint8ClampedArray(buf, ptr, 320 * 240 * 4);
       ctx.putImageData(new ImageData(px, 320, 240), 0, 0);
       frameCount++;
-      // Statistique légère (échantillon) pour le diagnostic
       if (modal.classList.contains('open')) {
         const u32 = new Uint32Array(buf, ptr, 320 * 240);
         let n = 0;
@@ -725,7 +918,10 @@
       } catch (err) {
         running = false;
         lastError = (err && err.message) ? err.message : String(err);
-        logDiag('Émulateur arrêté : ' + lastError + '\n' + cemuLog().trim().split('\n').slice(-4).join('\n'));
+        logDiag('Émulateur arrêté : ' + lastError + '
+' + cemuLog().trim().split('
+').slice(-4).join('
+'));
         console.error(err);
       }
     }
@@ -763,7 +959,10 @@
           logDiag('ROM valide, émulation démarrée (' + APP_VERSION + ').');
         } else {
           lastError = 'ROM refusée par CEmu (code ' + state + ', 1 = invalide, 2 = pas une TI-83/84 CE).';
-          logDiag(lastError + '\n' + cemuLog().trim().split('\n').slice(-4).join('\n'));
+          logDiag(lastError + '
+' + cemuLog().trim().split('
+').slice(-4).join('
+'));
           bootHint.style.display = 'flex';
         }
       } catch (err) {
@@ -839,7 +1038,10 @@
       onAbort: function(what) {
         running = false;
         lastError = 'abort: ' + what;
-        logDiag('Le moteur WASM a planté (' + what + ').\n' + cemuLog().trim().split('\n').slice(-4).join('\n'));
+        logDiag('Le moteur WASM a planté (' + what + ').
+' + cemuLog().trim().split('
+').slice(-4).join('
+'));
       },
       printErr: function(t) { console.warn(t); },
       print: function(t) { console.log(t); }

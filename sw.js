@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ti83-ce-cache-v2.0';
+const CACHE_NAME = 'ti83-ce-cache-v2.1';
 const ASSETS = ['./', './index.html', './manifest.json', './CEmu.js', './CEmu.wasm'];
 
 self.addEventListener('install', (e) => {

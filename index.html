@@ -11,9 +11,14 @@
   <link rel="apple-touch-icon" id="link-apple-icon" href="icon-white-180.png" />
   <link rel="icon" type="image/png" id="link-favicon" href="icon-white-512.png" />
   <script>
-    // Désactive tout ancien Service Worker pouvant retenir un ancien cache
+    // Enregistre le Service Worker pour permettre le démarrage hors ligne.
+    // Le cache est versionné dans sw.js afin que les mises à jour remplacent les anciens fichiers.
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.warn('Enregistrement du mode hors ligne impossible :', err);
+        });
+      });
     }
     (function() {
       const savedTheme = localStorage.getItem('ti83_calc_theme') || 'white';

@@ -1,12 +1,13 @@
 // Cache hors ligne TI-83 Premium CE.
 // Incrémenter CACHE_NAME à chaque modification des ressources distribuées.
-const CACHE_NAME = 'ti83-ce-v4.1-state-1';
+const CACHE_NAME = 'ti83-ce-v5.0-state-1';
 const APP_SHELL = [
   './',
   './index.html',
   './CEmu.js',
   './CEmu.wasm',
   './icon-white-180.png',
+  './apple-touch-icon.png',
   './icon-white-512.png'
 ];
 

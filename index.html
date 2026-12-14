@@ -1106,7 +1106,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v4.0';
+    const APP_VERSION = 'v4.1';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -1385,27 +1385,58 @@
       });
     }
 
-    async function saveRomToDB(buffer, name) {
+    async function putDB(key, value) {
+      const db = await openDB();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(value, key);
+        tx.oncomplete = () => { db.close(); res(); };
+        tx.onerror = () => { db.close(); rej(tx.error); };
+        tx.onabort = () => { db.close(); rej(tx.error || new Error('Transaction IndexedDB annulée')); };
+      });
+    }
+
+    async function getDB(key) {
+      const db = await openDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess = () => { db.close(); resolve(req.result || null); };
+        req.onerror = () => { db.close(); resolve(null); };
+      });
+    }
+
+    async function deleteDB(key) {
       try {
         const db = await openDB();
         await new Promise((res, rej) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put({ buffer, name }, 'active_rom');
-          tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+          tx.objectStore(STORE_NAME).delete(key);
+          tx.oncomplete = () => { db.close(); res(); };
+          tx.onerror = () => { db.close(); rej(tx.error); };
         });
       } catch (e) {}
     }
 
+    async function saveRomToDB(buffer, name) {
+      try { await putDB('active_rom', { buffer, name }); } catch (e) {}
+    }
+
     async function loadRomFromDB() {
-      try {
-        const db = await openDB();
-        return await new Promise((resolve) => {
-          const tx = db.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).get('active_rom');
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => resolve(null);
-        });
-      } catch (e) { return null; }
+      try { return await getDB('active_rom'); } catch (e) { return null; }
+    }
+
+    async function saveStateToDB(buffer) {
+      try { await putDB('active_state', { buffer, savedAt: Date.now() }); return true; }
+      catch (e) { console.warn('[TI-83 CE] Sauvegarde IndexedDB impossible :', e); return false; }
+    }
+
+    async function loadStateFromDB() {
+      try { return await getDB('active_state'); } catch (e) { return null; }
+    }
+
+    async function clearSavedState() {
+      await deleteDB('active_state');
     }
 
     // ---------- Boucle principale ----------
@@ -1443,6 +1474,15 @@
       requestAnimationFrame(mainLoop);
     }
 
+    function activateEmulator(message) {
+      running = true;
+      lastT = performance.now();
+      acc = 0;
+      startLoop();
+      drawFrame();
+      logDiag(message);
+    }
+
     function bootRom(uint8Array, fileName = 'CE.rom') {
       currentRomBuffer = uint8Array;
       currentRomName = fileName;
@@ -1464,13 +1504,10 @@
         fsObj.writeFile('/CE.rom', uint8Array);
         const state = Module._emsc_load_rom();
         if (state === 0) {
-          running = true;
-          lastT = performance.now();
-          startLoop();
-          logDiag('ROM valide, émulation démarrée (' + APP_VERSION + ').');
+          activateEmulator('ROM valide, émulation démarrée (' + APP_VERSION + ').');
         } else {
           lastError = 'ROM refusée par CEmu (code ' + state + ').';
-          logDiag(lastError + '\n' + cemuLog().trim().split('\n').slice(-4).join('\n'));
+          logDiag(lastError + '\\n' + cemuLog().trim().split('\\n').slice(-4).join('\\n'));
           bootHint.style.display = 'flex';
         }
       } catch (err) {
@@ -1479,18 +1516,70 @@
       }
     }
 
+    async function restoreSavedSession(savedState, savedRom) {
+      const fsObj = window.FS || (window.Module && window.Module.FS);
+      if (!savedState || !savedState.buffer || !fsObj ||
+          typeof Module._emsc_load_state !== 'function') return false;
+      try {
+        fsObj.writeFile('/state.img', new Uint8Array(savedState.buffer));
+        const state = Module._emsc_load_state();
+        if (state !== 0) {
+          console.warn('[TI-83 CE] Image de session invalide (code ' + state + ').');
+          await clearSavedState();
+          return false;
+        }
+        if (savedRom && savedRom.buffer) {
+          currentRomBuffer = new Uint8Array(savedRom.buffer);
+          currentRomName = savedRom.name || 'CE.rom';
+          romStatus.textContent = `Session restaurée : ${currentRomName}`;
+        } else {
+          romStatus.textContent = 'Session restaurée';
+        }
+        bootHint.style.display = 'none';
+        activateEmulator('Session précédente restaurée (' + APP_VERSION + ').');
+        return true;
+      } catch (err) {
+        console.warn('[TI-83 CE] Restauration impossible :', err);
+        await clearSavedState();
+        return false;
+      }
+    }
+
+    let stateSavePromise = null;
+    async function saveCurrentState() {
+      if (!running || !engineReady() || typeof Module._emsc_save_state !== 'function') return false;
+      if (stateSavePromise) return stateSavePromise;
+      stateSavePromise = (async () => {
+        try {
+          if (Module._emsc_save_state() !== 1) return false;
+          const fsObj = window.FS || Module.FS;
+          const bytes = fsObj.readFile('/state.img');
+          const copy = bytes.slice();
+          return await saveStateToDB(copy.buffer);
+        } catch (err) {
+          console.warn('[TI-83 CE] Sauvegarde de session impossible :', err);
+          return false;
+        } finally {
+          stateSavePromise = null;
+        }
+      })();
+      return stateSavePromise;
+    }
+
     document.getElementById('romFileInput').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const buf = new Uint8Array(await file.arrayBuffer());
+      await clearSavedState();
       await saveRomToDB(buf, file.name);
       bootRom(buf, file.name);
       closeMenu();
       e.target.value = '';
     });
 
-    document.getElementById('btn-reload').addEventListener('click', () => {
+    document.getElementById('btn-reload').addEventListener('click', async () => {
       if (currentRomBuffer) {
+        await clearSavedState();
         bootRom(currentRomBuffer, currentRomName);
         closeMenu();
       }
@@ -1528,9 +1617,10 @@
     window.Module = {
       onRuntimeInitialized: async function() {
         logDiag('Moteur WASM CEmu prêt (' + APP_VERSION + ').');
-        const saved = await loadRomFromDB();
-        if (saved && saved.buffer) {
-          bootRom(saved.buffer, saved.name);
+        const [savedState, savedRom] = await Promise.all([loadStateFromDB(), loadRomFromDB()]);
+        if (await restoreSavedSession(savedState, savedRom)) return;
+        if (savedRom && savedRom.buffer) {
+          bootRom(new Uint8Array(savedRom.buffer), savedRom.name);
         }
       },
       onAbort: function(what) {
@@ -1539,6 +1629,14 @@
         logDiag('Le moteur WASM a planté (' + what + ').\n' + cemuLog().trim().split('\n').slice(-4).join('\n'));
       }
     };
+    // Sauvegarde périodique + passage en arrière-plan / fermeture iOS.
+    setInterval(() => { if (running) void saveCurrentState(); }, 15000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') void saveCurrentState();
+    });
+    window.addEventListener('pagehide', () => { void saveCurrentState(); });
+    window.addEventListener('beforeunload', () => { void saveCurrentState(); });
+
     document.addEventListener("touchmove", (e) => {
       if (!modal.classList.contains("open")) {
         e.preventDefault();

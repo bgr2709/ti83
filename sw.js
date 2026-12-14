@@ -1,6 +1,6 @@
 // Cache hors ligne TI-83 Premium CE.
 // Incrémenter CACHE_NAME à chaque modification des ressources distribuées.
-const CACHE_NAME = 'ti83-ce-v4.0-offline-1';
+const CACHE_NAME = 'ti83-ce-v4.1-state-1';
 const APP_SHELL = [
   './',
   './index.html',

@@ -96,6 +96,25 @@ int emsc_load_rom(void) {
     return res;
 }
 
+/* Sauvegarde/restauration d'une image complète CEmu (RAM, registres, ASIC, flash...). */
+EMSCRIPTEN_KEEPALIVE
+int emsc_save_state(void) {
+    if (!emu_running) return 0;
+    return emu_save(EMU_DATA_IMAGE, "/state.img") ? 1 : 0;
+}
+
+EMSCRIPTEN_KEEPALIVE
+int emsc_load_state(void) {
+    emu_running = false;
+    int res = emu_load(EMU_DATA_IMAGE, "/state.img");
+    if (res == EMU_STATE_VALID) {
+        emu_set_lcd_dma(1);
+        emu_set_lcd_gamma(1);
+        emu_running = true;
+    }
+    return res;
+}
+
 /* Exécute n "frames" de 1/60 s d'émulation (CLOCK_RUN = 60 Hz par défaut). */
 EMSCRIPTEN_KEEPALIVE
 void emsc_run(int frames) {

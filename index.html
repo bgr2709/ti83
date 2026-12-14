@@ -7,9 +7,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TI-83 CE" />
   <meta name="theme-color" id="meta-theme" content="#000000" />
-  <title>TI-83 Premium CE (v4.0)</title>
-  <link rel="apple-touch-icon" id="link-apple-icon" href="icon-white-180.png" />
-  <link rel="icon" type="image/png" id="link-favicon" href="icon-white-512.png" />
+  <title>TI-83 Premium CE (v5.0)</title>
+  <link rel="apple-touch-icon" id="link-apple-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" id="link-favicon" href="./icon-white-512.png" />
   <script>
     // Enregistre le Service Worker pour permettre le démarrage hors ligne.
     // Le cache est versionné dans sw.js afin que les mises à jour remplacent les anciens fichiers.
@@ -35,8 +36,8 @@
       if (savedIcon === 'black') {
         const ai = document.getElementById('link-apple-icon');
         const fi = document.getElementById('link-favicon');
-        if (ai) ai.setAttribute('href', 'icon-black-180.png');
-        if (fi) fi.setAttribute('href', 'icon-black-512.png');
+        if (ai) ai.setAttribute('href', './icon-black-180.png');
+        if (fi) fi.setAttribute('href', './icon-black-512.png');
       }
     })();
   </script>
@@ -1106,7 +1107,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v4.1';
+    const APP_VERSION = 'v5.0';
     const screenZone = document.getElementById('screen-bezel');
     const modal = document.getElementById('modal-overlay');
     const bootHint = document.getElementById('boot-hint');
@@ -1172,8 +1173,8 @@
 
       const appleIconLink = document.getElementById('link-apple-icon');
       const favIconLink = document.getElementById('link-favicon');
-      if (appleIconLink) appleIconLink.setAttribute('href', iconTheme === 'black' ? 'icon-black-180.png' : 'icon-white-180.png');
-      if (favIconLink) favIconLink.setAttribute('href', iconTheme === 'black' ? 'icon-black-512.png' : 'icon-white-512.png');
+      if (appleIconLink) appleIconLink.setAttribute('href', iconTheme === 'black' ? 'icon-black-180.png' : './icon-white-180.png');
+      if (favIconLink) favIconLink.setAttribute('href', iconTheme === 'black' ? 'icon-black-512.png' : './icon-white-512.png');
 
       document.documentElement.style.setProperty('--zoom-scale', (uiZoom / 100).toFixed(2));
       document.documentElement.style.setProperty('--font-scale', (uiFontZoom / 100).toFixed(2));

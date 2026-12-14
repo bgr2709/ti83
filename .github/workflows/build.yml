@@ -46,7 +46,7 @@ jobs:
             -sINITIAL_MEMORY=67108864 \
             -sSTACK_SIZE=1048576 \
             -sFORCE_FILESYSTEM=1 \
-            -sEXPORTED_FUNCTIONS='["_main","_emsc_load_rom","_emsc_run","_emsc_key","_emsc_get_frame","_emsc_debug_state","_emsc_info","_emsc_log_ptr","_emsc_log_len"]' \
+            -sEXPORTED_FUNCTIONS='["_main","_emsc_load_rom","_emsc_run","_emsc_key","_emsc_get_frame","_emsc_debug_state","_emsc_info","_emsc_log_ptr","_emsc_log_len","_emsc_save_state","_emsc_load_state"]' \
             -sEXPORTED_RUNTIME_METHODS='["FS","HEAPU8"]' \
             -o "$GITHUB_WORKSPACE/CEmu.js"
 
